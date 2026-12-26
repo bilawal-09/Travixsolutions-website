@@ -179,6 +179,18 @@ export default function App() {
   }
 
   meta.setAttribute('content', description);
+    let canonical = document.querySelector('link[rel="canonical"]');
+
+if (!canonical) {
+  canonical = document.createElement('link');
+  canonical.setAttribute('rel', 'canonical');
+  document.head.appendChild(canonical);
+}
+
+canonical.setAttribute(
+  'href',
+  window.location.origin + window.location.pathname
+);
 }, [route, siteConfig.companyName, publicProjects]);
 
   useEffect(() => {

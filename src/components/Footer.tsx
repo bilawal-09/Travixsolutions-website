@@ -493,14 +493,7 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
           </div>
 
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => onNavigate('/admin')}
-              className="text-xs text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-accent)]"
-            >
-              Admin Console
-            </button>
-            <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border-default)]" />
+           
             <button
               type="button"
               onClick={scrollToTop}

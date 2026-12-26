@@ -60,34 +60,43 @@ function getPageTitle(
 ): string {
   switch (route.page) {
     case 'home':
-      return `${companyName} — Building the Future Through Technology`;
+      return `Travix Solutions | Web & Software Development Agency`;
+
     case 'about':
-      return `About Us — ${companyName}`;
+      return `About Travix Solutions | Our Technology Agency`;
+
     case 'services':
-      return `Services — ${companyName}`;
+      return `Web, App & AI Development Services | Travix Solutions`;
+
     case 'service-detail': {
       const svc = SERVICES.find((s) => s.slug === route.slug);
-      return `${svc ? svc.title : 'Service'} — ${companyName}`;
+      return `${svc ? svc.title : 'Technology Services'} | Travix Solutions`;
     }
+
     case 'portfolio':
-      return `Portfolio — ${companyName}`;
+      return `Our Portfolio | Web & Software Projects | Travix Solutions`;
+
     case 'project-detail': {
       const proj = projects.find((p) => p.id === route.id);
-      return `${proj ? proj.title : 'Project Details'} — ${companyName}`;
+      return `${proj ? proj.title : 'Project Details'} | Travix Solutions`;
     }
+
     case 'process':
-      return `Our Process — ${companyName}`;
+      return `Our Development Process | Travix Solutions`;
+
     case 'blog':
-      return `Blog — ${companyName}`;
+      return `Technology & Development Blog | Travix Solutions`;
+
     case 'contact':
-      return `Contact Us — ${companyName}`;
+      return `Contact Travix Solutions | Start Your Project`;
+
     case 'quote':
-      return `Get a Quote — ${companyName}`;
+      return `Request a Project Quote | Travix Solutions`;
+
     case 'admin':
-      return `Admin Console — ${companyName}`;
+      return `Admin Console | Travix Solutions`;
   }
 }
-
 export default function App() {
   const { reduced } = useMotionPreferences();
   const [route, setRoute] = useState<PageRoute>(() => parseRoute(window.location.pathname));

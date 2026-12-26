@@ -131,7 +131,7 @@ export const SERVICES: ServiceItem[] = [
     index: '01',
     title: 'Web Development',
     shortDescription:
-      'Fast, responsive business websites, e-commerce platforms, custom web applications, and ongoing site care.',
+    'Custom website development, responsive business websites, e-commerce stores, and scalable web applications for businesses worldwide.'
     iconName: 'Code2',
     featured: true,
     subServices: [
@@ -188,8 +188,7 @@ export const SERVICES: ServiceItem[] = [
     index: '02',
     title: 'App Development',
     shortDescription:
-      'Native and cross-platform Android and iOS mobile apps tailored for startups and growing operations.',
-    iconName: 'Smartphone',
+     'Professional Android and iOS app development, Flutter applications, and custom mobile solutions for startups and growing businesses.'
     subServices: [
       'Android applications',
       'iOS applications',
@@ -238,7 +237,7 @@ export const SERVICES: ServiceItem[] = [
     index: '03',
     title: 'AI Automation',
     shortDescription:
-      'Intelligent workflows, AI integrations, and automated systems that remove repetitive manual work.',
+  'AI-powered business automation, intelligent workflows, API integrations, and custom solutions that reduce repetitive tasks.'
     iconName: 'Workflow',
     featured: true,
     subServices: [
@@ -290,7 +289,7 @@ export const SERVICES: ServiceItem[] = [
     index: '04',
     title: 'AI Chatbots',
     shortDescription:
-      'Conversational assistants for websites, customer support, WhatsApp, and guided lead generation.',
+   'Custom AI chatbot development for websites, WhatsApp, customer support, and automated lead generation.'
     iconName: 'Bot',
     subServices: [
       'Website chatbots',
@@ -341,7 +340,7 @@ export const SERVICES: ServiceItem[] = [
     index: '05',
     title: 'UI/UX Design',
     shortDescription:
-      'Clean web and mobile interface design, wireframing, Figma prototypes, and usability refinement.',
+      'Professional website and mobile app UI/UX design, Figma wireframes, interactive prototypes, and user experience optimization.'
     iconName: 'Layers',
     subServices: [
       'Website UI/UX design',
@@ -389,7 +388,7 @@ export const SERVICES: ServiceItem[] = [
     index: '06',
     title: 'Digital Marketing',
     shortDescription:
-      'Social media management, paid campaigns, brand promotion, and focused growth strategies.',
+     'Digital marketing strategies, social media management, paid advertising, and online brand growth for businesses.'
     iconName: 'Megaphone',
     subServices: [
       'Social media marketing',
@@ -436,7 +435,7 @@ export const SERVICES: ServiceItem[] = [
     index: '07',
     title: 'SEO Services',
     shortDescription:
-      'Technical, on-page, and off-page search optimization plus keyword research for sustainable discovery.',
+  'Professional SEO services including technical SEO, on-page optimization, keyword research, and organic search growth.'
     iconName: 'Search',
     subServices: [
       'On-page SEO',
@@ -483,7 +482,7 @@ export const SERVICES: ServiceItem[] = [
     index: '08',
     title: 'Content Writing',
     shortDescription:
-      'Clear website copy, blog articles, technical documentation, and SEO-friendly brand writing.',
+   'SEO-friendly website content, blog writing, website copywriting, and technical content that connects with your audience.'
     iconName: 'PenTool',
     subServices: [
       'Website content',

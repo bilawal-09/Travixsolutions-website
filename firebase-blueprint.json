@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Publicly readable, admin-editable configuration for the company profile and AI chatbot knowledge base.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "description": "Whether the floating AI chatbot is active." },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "welcomeMessage": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "contactEmail": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "whatsappNumber": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "officeHours": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "aboutSummary": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "quickReplies": { "type": "array", "description": "Up to 8 quick reply labels." },
+        "faqs": { "type": "array", "description": "Up to 30 FAQ objects with id, question, answer." },
+        "customKnowledge": { "type": "array", "description": "Up to 30 custom knowledge notes with id, title, content." },
+        "serviceSummaries": { "type": "array", "description": "Up to 12 service summaries with slug, title, description." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "enabled",
+        "companyName",
+        "welcomeMessage",
+        "contactEmail",
+        "whatsappNumber",
+        "location",
+        "officeHours",
+        "aboutSummary",
+        "quickReplies",
+        "faqs",
+        "customKnowledge",
+        "serviceSummaries",
+        "updatedAt"
+      ]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Customer inquiry captured from Contact form, Quote form, or AI Chatbot.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "service": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "budget": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 2500 },
+        "source": { "type": "string", "enum": ["contact", "quote", "chatbot"] },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "closed"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "service", "description", "source", "status", "createdAt"]
+    },
+    "Subscriber": {
+      "title": "Subscriber",
+      "description": "Newsletter subscription email captured from the footer.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Metadata for a visitor AI chatbot session.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 6, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "language": { "type": "string", "enum": ["en", "ur"] },
+        "visitorLabel": { "type": "string", "maxLength": 120 },
+        "preview": { "type": "string", "maxLength": 240 },
+        "hasLead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "language", "visitorLabel", "preview", "hasLead", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a chatbot conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "content", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Read-only admin authorization marker document.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["email", "role"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Dynamic portfolio project managed by administrators and publicly displayed when published.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "shortDescription": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "fullDescription": { "type": "string", "minLength": 10, "maxLength": 5000 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "images": { "type": "array", "description": "Up to 12 screenshot or gallery image URLs." },
+        "technologies": { "type": "array", "description": "Up to 20 technology labels." },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Web Development",
+            "Mobile Apps",
+            "UI/UX Design",
+            "Software Development",
+            "AI & Automation",
+            "E-commerce",
+            "Digital Marketing",
+            "SEO Services"
+          ]
+        },
+        "liveDemoUrl": { "type": "string", "maxLength": 500 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Completed", "In Progress", "Upcoming"] },
+        "completionDate": { "type": "string", "maxLength": 20 },
+        "features": { "type": "array", "description": "Up to 20 key feature highlights." },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "visualVariant": { "type": "string", "enum": ["marketing", "chatbot"] },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "shortDescription",
+        "fullDescription",
+        "thumbnailUrl",
+        "images",
+        "technologies",
+        "category",
+        "status",
+        "features",
+        "featured",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted list of administrator UIDs."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Publicly readable company and chatbot knowledge base configuration (doc ID: chatbot)."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Private customer inquiries and captured chatbot leads."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/Subscriber" },
+      "description": "Private footer newsletter email list."
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Chatbot session metadata headers."
+    },
+    "/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Append-only chat transcript entries belonging to a conversation."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Dynamic agency portfolio projects. Publicly readable when published is true; writable only by administrators."
+    }
+  }
+}

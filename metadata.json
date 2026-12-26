@@ -1,0 +1,6 @@
+{
+  "name": "Aetheris Digital",
+  "description": "International IT services agency specializing in web and mobile development, AI automation, custom chatbots, digital marketing, SEO, content writing, and UI/UX design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

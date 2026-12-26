@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/Futuristic_Neon_Purple_T_Emblem_a809dcd7.png" />
+    <title>TRAVIXSOLUTIONS — Building the Future Through Technology</title>
+    <meta name="description" content="International IT services agency crafting web applications, mobile apps, AI automation, intelligent chatbots, digital marketing, SEO, content writing, and UI/UX design." />
+    <meta property="og:title" content="TRAVIXSOLUTIONS — Building the Future Through Technology" />
+    <meta property="og:description" content="We transform ambitious ideas into powerful digital experiences through intelligent technology, creative design, and innovative solutions." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#09090B" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('aetheris-theme');
+          var isDark = stored === 'dark' || (stored !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          root.classList.toggle('dark', isDark);
+          root.dataset.theme = isDark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#09090B' : '#F8FAFC');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "TRAVIXSOLUTIONS",
+        "description": "IT services agency providing web development, mobile app development, AI automation, AI chatbots, content writing, digital marketing, SEO services, and UI/UX design.",
+        "serviceType": [
+          "Web Development",
+          "App Development",
+          "Content Writing",
+          "AI Automation",
+          "AI Chatbots",
+          "Digital Marketing",
+          "SEO Services",
+          "UI/UX Design"
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-[var(--bg-primary)] text-[var(--text-primary)] antialiased selection:bg-[#7C3AED]/30 selection:text-[#FAFAFA]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

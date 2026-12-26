@@ -1,0 +1,247 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'bilawal09e@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 160 && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'enabled', 'companyName', 'welcomeMessage', 'contactEmail',
+          'whatsappNumber', 'location', 'officeHours', 'aboutSummary',
+          'quickReplies', 'faqs', 'customKnowledge', 'serviceSummaries', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'enabled', 'companyName', 'welcomeMessage', 'contactEmail',
+          'whatsappNumber', 'location', 'officeHours', 'aboutSummary',
+          'quickReplies', 'faqs', 'customKnowledge', 'serviceSummaries', 'updatedAt'
+        ])
+        && data.enabled is bool
+        && isStr(data.companyName, 1, 80)
+        && isStr(data.welcomeMessage, 1, 1000)
+        && isValidEmail(data.contactEmail)
+        && isStr(data.whatsappNumber, 5, 32)
+        && isStr(data.location, 1, 120)
+        && isStr(data.officeHours, 1, 120)
+        && isStr(data.aboutSummary, 1, 1500)
+        && data.quickReplies is list && data.quickReplies.size() <= 8
+        && (data.quickReplies.size() == 0 || data.quickReplies[0] is string)
+        && data.faqs is list && data.faqs.size() <= 30
+        && (data.faqs.size() == 0 || data.faqs[0] is map)
+        && data.customKnowledge is list && data.customKnowledge.size() <= 30
+        && (data.customKnowledge.size() == 0 || data.customKnowledge[0] is map)
+        && data.serviceSummaries is list && data.serviceSummaries.size() <= 12
+        && (data.serviceSummaries.size() == 0 || data.serviceSummaries[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return isStr(data.fullName, 2, 120)
+        && isValidEmail(data.email)
+        && isStr(data['service'], 2, 80)
+        && isStr(data.description, 5, 2500)
+        && data.source in ['contact', 'quote', 'chatbot']
+        && data.status in ['new', 'contacted', 'qualified', 'closed']
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 120))
+        && (!('budget' in data) || (data.budget is string && data.budget.size() <= 80))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1500))
+        && (!('sessionId' in data) || (data.sessionId is string && data.sessionId.size() <= 128))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['sessionId', 'language', 'visitorLabel', 'preview', 'hasLead', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['sessionId', 'language', 'visitorLabel', 'preview', 'hasLead', 'createdAt', 'updatedAt'])
+        && isValidId(data.sessionId)
+        && data.language in ['en', 'ur']
+        && isStr(data.visitorLabel, 1, 120)
+        && isStr(data.preview, 1, 240)
+        && data.hasLead is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['role', 'content', 'createdAt'])
+        && data.role in ['user', 'assistant']
+        && isStr(data.content, 1, 4000)
+        && data.createdAt is timestamp;
+    }
+
+    function isSafeUrlOrEmpty(val) {
+      return val is string && val.size() <= 500 && (val == '' || val.matches('^https?://.*'));
+    }
+
+    function isSafeImageOrEmpty(val) {
+      return val is string && val.size() <= 500 && (
+        val == ''
+        || val.matches('^https?://.*')
+        || val.matches('^/uploads/projects/[a-zA-Z0-9._-]+$')
+        || val.matches('^/src/assets/[a-zA-Z0-9._/-]+$')
+        || val.matches('^/assets/[a-zA-Z0-9._/-]+$')
+      );
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'shortDescription', 'fullDescription', 'thumbnailUrl',
+          'images', 'technologies', 'category', 'status', 'features',
+          'featured', 'published', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'shortDescription', 'fullDescription', 'thumbnailUrl',
+          'images', 'technologies', 'category', 'liveDemoUrl', 'githubUrl',
+          'status', 'completionDate', 'features', 'featured', 'published',
+          'visualVariant', 'isSample', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.title, 2, 120)
+        && isStr(data.shortDescription, 5, 260)
+        && isStr(data.fullDescription, 10, 5000)
+        && isSafeImageOrEmpty(data.thumbnailUrl)
+        && data.images is list && data.images.size() <= 12
+        && (data.images.size() == 0 || isSafeImageOrEmpty(data.images[0]))
+        && data.technologies is list && data.technologies.size() <= 20
+        && (data.technologies.size() == 0 || data.technologies[0] is string)
+        && data.category in [
+          'Web Development', 'Mobile Apps', 'UI/UX Design',
+          'Software Development', 'AI & Automation', 'E-commerce',
+          'Digital Marketing', 'SEO Services'
+        ]
+        && (!('liveDemoUrl' in data) || isSafeUrlOrEmpty(data.liveDemoUrl))
+        && (!('githubUrl' in data) || isSafeUrlOrEmpty(data.githubUrl))
+        && data.status in ['Completed', 'In Progress', 'Upcoming']
+        && (!('completionDate' in data) || (data.completionDate is string && data.completionDate.size() <= 20 && (data.completionDate == '' || data.completionDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))))
+        && data.features is list && data.features.size() <= 20
+        && (data.features.size() == 0 || data.features[0] is string)
+        && data.featured is bool
+        && data.published is bool
+        && (!('visualVariant' in data) || data.visualVariant in ['marketing', 'chatbot'])
+        && (!('isSample' in data) || data.isSample is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && isValidSiteConfig(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /leads/{leadId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(leadId)
+        && request.resource.data.keys().hasAll(['fullName', 'email', 'service', 'description', 'source', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['fullName', 'email', 'phone', 'companyName', 'service', 'budget', 'description', 'source', 'status', 'notes', 'sessionId', 'createdAt'])
+        && isValidLead(request.resource.data)
+        && request.resource.data.status == 'new'
+        && !('notes' in request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(leadId)
+        && isValidLead(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+
+    match /subscribers/{subscriberId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(subscriberId)
+        && request.resource.data.keys().hasAll(['email', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && isValidEmail(request.resource.data.email)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+
+    match /conversations/{convId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(convId)
+        && isValidConversation(request.resource.data)
+        && request.resource.data.sessionId == convId
+        && request.resource.data.hasLead == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(convId)
+        && isValidConversation(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visitorLabel', 'preview', 'hasLead', 'language', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(convId);
+    }
+
+    match /conversations/{convId}/messages/{msgId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(convId)
+        && isValidId(msgId)
+        && isValidChatMessage(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/conversations/$(convId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(convId) && isValidId(msgId);
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'shortDescription', 'fullDescription', 'thumbnailUrl',
+          'images', 'technologies', 'category', 'liveDemoUrl', 'githubUrl',
+          'status', 'completionDate', 'features', 'featured', 'published',
+          'visualVariant', 'isSample', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+  }
+}

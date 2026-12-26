@@ -116,7 +116,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                 transition={{ duration: 0.7, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
                 className="max-w-xl text-base sm:text-lg text-[var(--text-muted)] leading-relaxed"
               >
-                We transform ambitious ideas into powerful digital experiences through intelligent technology, creative design, and innovative solutions.
+              We are Travix Solutions, an international remote technology agency delivering professional web development, custom software development, AI automation, and digital solutions for businesses worldwide. We turn ambitious ideas into powerful digital experiences through intelligent technology, creative design, and reliable software solutions.
               </motion.p>
 
               <motion.div

@@ -97,6 +97,37 @@ function getPageTitle(
       return `Admin Console | Travix Solutions`;
   }
 }
+
+function getPageDescription(route: PageRoute, projects: ProjectRecord[]): string {
+  switch (route.page) {
+    case 'home':
+      return 'Travix Solutions offers web development, custom software, mobile apps, and AI solutions worldwide.';
+    case 'about':
+      return 'Learn about Travix Solutions and our international technology services.';
+    case 'services':
+      return 'Explore our web development, app development, AI automation, chatbot, SEO, and design services.';
+    case 'service-detail': {
+      const service = SERVICES.find((s) => s.slug === route.slug);
+      return service?.shortDescription || 'Explore our technology services.';
+    }
+    case 'portfolio':
+      return 'Explore web development, mobile app, AI automation, and design projects.';
+    case 'project-detail': {
+      const project = projects.find((p) => p.id === route.id);
+      return project?.shortDescription || 'Explore our project details.';
+    }
+    case 'process':
+      return 'Discover our process for planning, designing, developing, and launching digital products.';
+    case 'blog':
+      return 'Read web development, technology, AI automation, and digital growth articles.';
+    case 'contact':
+      return 'Contact Travix Solutions to discuss your website, software, or AI project.';
+    case 'quote':
+      return 'Request a custom quote for web development, software, mobile apps, and AI solutions.';
+    case 'admin':
+      return 'Travix Solutions administration dashboard.';
+  }
+}
 export default function App() {
   const { reduced } = useMotionPreferences();
   const [route, setRoute] = useState<PageRoute>(() => parseRoute(window.location.pathname));
@@ -134,8 +165,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = getPageTitle(route, siteConfig.companyName, publicProjects);
-  }, [route, siteConfig.companyName, publicProjects]);
+  const title = getPageTitle(route, siteConfig.companyName, publicProjects);
+  const description = getPageDescription(route, publicProjects);
+
+  document.title = title;
+
+  let meta = document.querySelector('meta[name="description"]');
+
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.setAttribute('name', 'description');
+    document.head.appendChild(meta);
+  }
+
+  meta.setAttribute('content', description);
+}, [route, siteConfig.companyName, publicProjects]);
 
   useEffect(() => {
     if (reduced) return;

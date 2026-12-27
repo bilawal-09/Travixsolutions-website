@@ -144,7 +144,9 @@ export async function fetchSiteConfig(): Promise<SiteConfig> {
     const data = snap.data() as Partial<SiteConfig>;
     const normalizeBrand = (value: string | undefined, fallback: string) =>
       typeof value === 'string' && value.trim()
-        ? value.replace(/Aetheris Digital/gi, 'TRAVIXSOLUTIONS')
+        ? value
+            .replace(/Aetheris Digital/gi, 'TRAVIX SOLUTIONS')
+            .replace(/\bTRAVIXSOLUTIONS\b/gi, 'TRAVIX SOLUTIONS')
         : fallback;
     const normalizeEmail = (value: string | undefined) => {
       if (typeof value !== 'string' || !value.trim()) return DEFAULT_SITE_CONFIG.contactEmail;

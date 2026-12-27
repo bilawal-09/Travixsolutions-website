@@ -26,7 +26,7 @@ export function PortfolioCardVisual({
       <div className={`relative overflow-hidden bg-[var(--bg-secondary)] ${className}`}>
         <img
           src={src}
-          alt={`${project.title} — ${project.category} project by TRAVIXSOLUTIONS`}
+          alt={`${project.title} — ${project.category} project by TRAVIX SOLUTIONS`}
           width={800}
           height={600}
           referrerPolicy="no-referrer"

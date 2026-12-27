@@ -5,6 +5,7 @@ import { SERVICES } from '../data/siteContent';
 import type { PageRoute } from '../types/site';
 import { MagneticButton, useMotionPreferences } from './InteractiveMotion';
 import { ServiceIcon } from './ServiceIcon';
+import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 
 interface NavbarProps {
@@ -12,8 +13,6 @@ interface NavbarProps {
   companyName: string;
   onNavigate: (path: string) => void;
 }
-
-export const OFFICIAL_LOGO_SRC = '/assets/aistudio/Futuristic_Neon_Purple_T_Emblem_a809dcd7.png';
 
 const BUBBLE_SPRING = {
   type: 'spring' as const,
@@ -116,36 +115,7 @@ export function BrandMark({
   name: string;
   size?: 'nav' | 'footer';
 }) {
-  const iconSize =
-    size === 'footer'
-      ? 'h-10 w-10 sm:h-11 sm:w-11'
-      : 'h-8 w-8 sm:h-9 sm:w-9';
-  const textSize =
-    size === 'footer'
-      ? 'text-[17px] sm:text-lg tracking-[0.06em]'
-      : 'text-[14px] sm:text-[15px] lg:text-base tracking-[0.05em]';
-
-  return (
-    <span className="group inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0">
-      <span
-        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#050507] ring-1 ring-[#7C3AED]/45 shadow-[0_0_16px_-4px_rgba(124,58,237,0.45)] transition-all duration-300 ease-out group-hover:scale-105 group-hover:rotate-[4deg] group-hover:ring-[#7C3AED]/85 group-hover:shadow-[0_0_24px_-2px_rgba(124,58,237,0.7)] dark:ring-[#A78BFA]/50 dark:group-hover:ring-[#A78BFA]/90 dark:group-hover:shadow-[0_0_24px_-2px_rgba(167,139,250,0.65)] motion-reduce:transform-none ${iconSize}`}
-      >
-        <img
-          src={OFFICIAL_LOGO_SRC}
-          alt={`${name} — IT Services Agency Logo`}
-          width={44}
-          height={44}
-          decoding="async"
-          className="h-full w-full scale-[1.12] object-cover transition-transform duration-300 ease-out group-hover:scale-[1.18] motion-reduce:transform-none"
-        />
-      </span>
-      <span
-        className={`font-[var(--font-display)] font-semibold uppercase text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--text-accent)] ${textSize}`}
-      >
-        {name}
-      </span>
-    </span>
-  );
+  return <BrandLogo name={name} size={size} />;
 }
 
 export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {

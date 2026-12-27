@@ -280,7 +280,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
               <div className="relative h-full min-h-[340px] rounded-2xl overflow-hidden border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)]">
                 <img
                   src={ABOUT_IMAGE}
-                  alt="TRAVIXSOLUTIONS software engineering, AI automation, and UI/UX design workspace in Lahore, Pakistan"
+                  alt="TRAVIX SOLUTIONS software engineering, AI automation, and UI/UX design workspace in Lahore, Pakistan"
                   width={1200}
                   height={800}
                   referrerPolicy="no-referrer"

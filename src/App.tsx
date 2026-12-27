@@ -18,6 +18,7 @@ import {
 } from './utils/analytics';
 import { AiChatbotWidget } from './components/AiChatbotWidget';
 import { AmbientTechBackground } from './components/AmbientTechBackground';
+import { ForwardTSymbol } from './components/BrandLogo';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FloatingContactButtons } from './components/FloatingContactButtons';
 import { Footer } from './components/Footer';
@@ -198,8 +199,9 @@ export default function App() {
               {route.page === 'admin' && (
                 <Suspense
                   fallback={
-                    <div className="min-h-[60vh] flex items-center justify-center text-sm text-[var(--text-secondary)]">
-                      Loading Admin Console…
+                    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-sm text-[var(--text-secondary)]">
+                      <ForwardTSymbol className="h-9 w-auto animate-pulse motion-reduce:animate-none" />
+                      <span>Loading Admin Console…</span>
                     </div>
                   }
                 >

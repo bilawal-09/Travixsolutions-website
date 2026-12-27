@@ -231,7 +231,7 @@ export function ProjectDetailPage({
               <div className="group relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)] aspect-[16/9]">
                 <img
                   src={gallery[activeIdx] || gallery[0]}
-                  alt={`${project.title} — ${project.category} screenshot ${activeIdx + 1} by TRAVIXSOLUTIONS`}
+                  alt={`${project.title} — ${project.category} screenshot ${activeIdx + 1} by TRAVIX SOLUTIONS`}
                   width={1280}
                   height={720}
                   loading="eager"
@@ -277,7 +277,7 @@ export function ProjectDetailPage({
                     >
                       <img
                         src={imgUrl}
-                        alt={`${project.title} — ${project.category} thumbnail ${idx + 1} by TRAVIXSOLUTIONS`}
+                        alt={`${project.title} — ${project.category} thumbnail ${idx + 1} by TRAVIX SOLUTIONS`}
                         width={240}
                         height={180}
                         loading="lazy"

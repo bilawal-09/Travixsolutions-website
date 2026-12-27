@@ -637,7 +637,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`TRAVIXSOLUTIONS server listening on http://localhost:${PORT}`);
+    console.log(`TRAVIX SOLUTIONS server listening on http://localhost:${PORT}`);
   });
 }
 

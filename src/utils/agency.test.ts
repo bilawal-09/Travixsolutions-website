@@ -71,7 +71,7 @@ test('truncatePreview collapses whitespace and caps length', () => {
 
 test('buildChatbotSystemInstruction grounds the assistant strictly in site config', () => {
   const prompt = buildChatbotSystemInstruction(DEFAULT_SITE_CONFIG);
-  assert.match(prompt, /TRAVIXSOLUTIONS/);
+  assert.match(prompt, /TRAVIX SOLUTIONS/);
   assert.match(prompt, /AI Automation/);
   assert.match(prompt, /NEVER invent fixed pricing/);
   assert.match(prompt, /Urdu/);

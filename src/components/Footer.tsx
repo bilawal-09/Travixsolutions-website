@@ -19,7 +19,7 @@ interface FooterProps {
   onNavigate: (path: string) => void;
 }
 
-const AGENCY_NAME = 'TRAVIXSOLUTIONS';
+const AGENCY_NAME = 'TRAVIX SOLUTIONS';
 const INSTAGRAM_URL = 'https://www.instagram.com/travixsolutions/';
 const INSTAGRAM_HANDLE = '@travixsolutions';
 const FACEBOOK_URL = 'https://www.facebook.com/people/Travix-solutions/61597682529051/';
@@ -138,28 +138,28 @@ const SOCIAL_CARDS = [
     platform: 'Instagram',
     handle: INSTAGRAM_HANDLE,
     href: INSTAGRAM_URL,
-    ariaLabel: 'Follow TRAVIXSOLUTIONS on Instagram',
+    ariaLabel: 'Follow TRAVIX SOLUTIONS on Instagram',
     Icon: InstagramIcon,
   },
   {
     platform: 'Facebook',
     handle: FACEBOOK_HANDLE,
     href: FACEBOOK_URL,
-    ariaLabel: 'Follow TRAVIXSOLUTIONS on Facebook',
+    ariaLabel: 'Follow TRAVIX SOLUTIONS on Facebook',
     Icon: FacebookIcon,
   },
   {
     platform: 'LinkedIn',
     handle: LINKEDIN_COMPANY_HANDLE,
     href: LINKEDIN_COMPANY_URL,
-    ariaLabel: 'Connect with TRAVIXSOLUTIONS on LinkedIn',
+    ariaLabel: 'Connect with TRAVIX SOLUTIONS on LinkedIn',
     Icon: LinkedInIcon,
   },
   {
     platform: 'TikTok',
     handle: TIKTOK_HANDLE,
     href: TIKTOK_URL,
-    ariaLabel: 'Follow TRAVIXSOLUTIONS on TikTok',
+    ariaLabel: 'Follow TRAVIX SOLUTIONS on TikTok',
     Icon: TikTokIcon,
   },
 ] as const;
@@ -414,14 +414,14 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
               </a>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                aria-label="Email TRAVIXSOLUTIONS"
+                aria-label="Email TRAVIX SOLUTIONS"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] shadow-[var(--card-shadow)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3B82F6]/50 hover:text-[#2563EB] dark:hover:border-[#60A5FA]/50 dark:hover:text-[#60A5FA]"
               >
                 <Mail className="h-4 w-4" />
               </a>
               <a
                 href={`tel:${PHONE_NUMBERS[0]}`}
-                aria-label="Call TRAVIXSOLUTIONS"
+                aria-label="Call TRAVIX SOLUTIONS"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] shadow-[var(--card-shadow)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7C3AED]/50 hover:text-[#7C3AED] dark:hover:border-[#A78BFA]/50 dark:hover:text-[#A78BFA]"
               >
                 <Phone className="h-4 w-4" />
@@ -492,12 +492,12 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
         <div className="mt-10 flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <p className="text-xs font-medium text-[var(--text-muted)] sm:text-[13px]">
-              © 2026 TRAVIXSOLUTIONS. All Rights Reserved.
+              © 2026 TRAVIX SOLUTIONS. All Rights Reserved.
             </p>
             <p className="text-xs text-[var(--text-subtle)]">
               Designed by{' '}
               <span className="bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] bg-clip-text font-semibold text-transparent dark:from-[#A78BFA] dark:to-[#60A5FA]">
-                TravixSolutions
+                Travix Solutions
               </span>
             </p>
           </div>

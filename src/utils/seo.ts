@@ -4,8 +4,7 @@ import { sampleProjectToRecord } from './projectValidation.ts';
 
 export const DEFAULT_CANONICAL_ORIGIN = 'https://travixsolutions.com';
 
-export const OFFICIAL_OG_IMAGE_PATH =
-  '/assets/aistudio/Futuristic_Neon_Purple_T_Emblem_a809dcd7.png';
+export const OFFICIAL_OG_IMAGE_PATH = '/brand/travix-og-image.png';
 
 export const SOCIAL_PROFILE_URLS = [
   'https://www.instagram.com/travixsolutions/',
@@ -25,13 +24,13 @@ export const AGENCY_KEYWORDS: Record<string, string[]> = {
     'SEO services Lahore',
     'UI UX design agency Pakistan',
     'digital marketing agency Pakistan',
-    'TRAVIXSOLUTIONS',
+    'TRAVIX SOLUTIONS',
   ],
   about: [
-    'about TRAVIXSOLUTIONS',
+    'about TRAVIX SOLUTIONS',
     'IT company in Lahore Pakistan',
     'remote software agency Pakistan',
-    'Bilawal Razzaq CEO TRAVIXSOLUTIONS',
+    'Bilawal Razzaq CEO TRAVIX SOLUTIONS',
     'digital engineering team Pakistan',
   ],
   services: [
@@ -110,7 +109,7 @@ export const AGENCY_KEYWORDS: Record<string, string[]> = {
     'UI UX best practices',
   ],
   contact: [
-    'contact TRAVIXSOLUTIONS',
+    'contact TRAVIX SOLUTIONS',
     'IT agency phone number Lahore',
     '24/7 software support Pakistan',
     'hire web developer Lahore WhatsApp',
@@ -287,7 +286,7 @@ export function getSeoMetadata(
   originInput?: string,
 ): SeoMetadata {
   const origin = normalizeOrigin(originInput || DEFAULT_CANONICAL_ORIGIN);
-  const companyName = siteConfig.companyName || 'TRAVIXSOLUTIONS';
+  const companyName = siteConfig.companyName || 'TRAVIX SOLUTIONS';
   const defaultImage = toAbsoluteUrl(OFFICIAL_OG_IMAGE_PATH, origin);
   const orgSchema = buildOrganizationSchema(origin, companyName);
   const websiteSchema = {
@@ -323,7 +322,7 @@ export function getSeoMetadata(
       canonicalPath = '/about';
       title = `About Us | IT Agency in Lahore — ${companyName}`;
       description =
-        'Meet TRAVIXSOLUTIONS, a remote-first IT agency in Lahore, Pakistan led by Bilawal Razzaq & Muhammad Sami, building web, mobile, AI, and SEO solutions.';
+        'Meet TRAVIX SOLUTIONS, a remote-first IT agency in Lahore, Pakistan led by Bilawal Razzaq & Muhammad Sami, building web, mobile, AI, and SEO solutions.';
       keywords = AGENCY_KEYWORDS.about;
       graph.push(
         {
@@ -421,7 +420,7 @@ export function getSeoMetadata(
       canonicalPath = '/portfolio';
       title = `Portfolio & Case Studies — ${companyName}`;
       description =
-        'View web development, mobile app, UI/UX design, AI automation, and digital marketing projects crafted by TRAVIXSOLUTIONS for clients globally.';
+        'View web development, mobile app, UI/UX design, AI automation, and digital marketing projects crafted by TRAVIX SOLUTIONS for clients globally.';
       keywords = AGENCY_KEYWORDS.portfolio;
       graph.push(
         {
@@ -445,14 +444,14 @@ export function getSeoMetadata(
       if (proj) {
         title = clampMetaLength(`${proj.title} — ${companyName} Portfolio`, 60);
         description = clampMetaLength(
-          `${proj.shortDescription} Built by TRAVIXSOLUTIONS (${proj.category}).`,
+          `${proj.shortDescription} Built by TRAVIX SOLUTIONS (${proj.category}).`,
           158,
         );
         keywords = [
           proj.title,
           proj.category,
           ...(proj.technologies || []).slice(0, 6),
-          'TRAVIXSOLUTIONS portfolio',
+          'TRAVIX SOLUTIONS portfolio',
           'software agency Pakistan',
         ];
         if (proj.thumbnailUrl || proj.images?.[0]) {
@@ -473,7 +472,7 @@ export function getSeoMetadata(
       } else {
         title = `Project Details — ${companyName}`;
         description =
-          'Explore detailed architecture, technologies used, and outcomes for projects delivered by TRAVIXSOLUTIONS across web, mobile, UI/UX, and AI.';
+          'Explore detailed architecture, technologies used, and outcomes for projects delivered by TRAVIX SOLUTIONS across web, mobile, UI/UX, and AI.';
         keywords = AGENCY_KEYWORDS.portfolio;
       }
       graph.push(
@@ -489,7 +488,7 @@ export function getSeoMetadata(
       canonicalPath = '/process';
       title = `Our 6-Step Delivery Process — ${companyName}`;
       description =
-        'See how TRAVIXSOLUTIONS takes web, mobile, AI, and SEO projects from discovery and UI/UX design to development, QA testing, and launch support.';
+        'See how TRAVIX SOLUTIONS takes web, mobile, AI, and SEO projects from discovery and UI/UX design to development, QA testing, and launch support.';
       keywords = AGENCY_KEYWORDS.process;
       graph.push(
         buildBreadcrumb(origin, [
@@ -506,10 +505,10 @@ export function getSeoMetadata(
         ogType = 'article';
         title = clampMetaLength(`${post.title} — ${companyName}`, 60);
         description = clampMetaLength(
-          `${post.excerpt} Practical guide by TRAVIXSOLUTIONS in Pakistan.`,
+          `${post.excerpt} Practical guide by TRAVIX SOLUTIONS in Pakistan.`,
           158,
         );
-        keywords = [post.category, 'IT blog Pakistan', 'TRAVIXSOLUTIONS', ...post.title.split(' ').slice(0, 4)];
+        keywords = [post.category, 'IT blog Pakistan', 'TRAVIX SOLUTIONS', ...post.title.split(' ').slice(0, 4)];
         graph.push(
           {
             '@type': 'BlogPosting',
@@ -561,7 +560,7 @@ export function getSeoMetadata(
       canonicalPath = '/contact';
       title = `Contact Us | 24/7 Support in Pakistan — ${companyName}`;
       description =
-        'Contact TRAVIXSOLUTIONS in Lahore, Pakistan via WhatsApp (+923426434356) or email for 24/7 support on web, mobile app, AI, and SEO projects.';
+        'Contact TRAVIX SOLUTIONS in Lahore, Pakistan via WhatsApp (+923426434356) or email for 24/7 support on web, mobile app, AI, and SEO projects.';
       keywords = AGENCY_KEYWORDS.contact;
       graph.push(
         {
@@ -584,7 +583,7 @@ export function getSeoMetadata(
       canonicalPath = '/quote';
       title = `Get a Free Project Quote — ${companyName}`;
       description =
-        'Request a free, tailored quote for website development, mobile apps, AI automation, chatbots, UI/UX design, or SEO services from TRAVIXSOLUTIONS.';
+        'Request a free, tailored quote for website development, mobile apps, AI automation, chatbots, UI/UX design, or SEO services from TRAVIX SOLUTIONS.';
       keywords = AGENCY_KEYWORDS.quote;
       graph.push(
         buildBreadcrumb(origin, [

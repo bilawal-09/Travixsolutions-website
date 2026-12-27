@@ -683,15 +683,15 @@ export const BLOG_POSTS: BlogPost[] = [
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   enabled: true,
-  companyName: 'TRAVIXSOLUTIONS',
+  companyName: 'TRAVIX SOLUTIONS',
   welcomeMessage:
-    "Hi! Welcome to TRAVIXSOLUTIONS.\n\nI'm your AI assistant. I can help you explore our services, understand our process, and answer your questions.\n\nHow can I help you today?",
+    "Hi! Welcome to TRAVIX SOLUTIONS.\n\nI'm your AI assistant. I can help you explore our services, understand our process, and answer your questions.\n\nHow can I help you today?",
   contactEmail: 'travixsolutions@gmail.com',
   whatsappNumber: '+923426434356',
   location: 'Remote-First International Agency',
   officeHours: '24 Hours Customer Support',
   aboutSummary:
-    'TRAVIXSOLUTIONS is a modern IT services agency helping businesses, startups, entrepreneurs, and individuals worldwide transform ambitious ideas into websites, mobile applications, AI automations, conversational chatbots, digital marketing campaigns, SEO growth, content, and refined UI/UX design.',
+    'TRAVIX SOLUTIONS is a modern IT services agency helping businesses, startups, entrepreneurs, and individuals worldwide transform ambitious ideas into websites, mobile applications, AI automations, conversational chatbots, digital marketing campaigns, SEO growth, content, and refined UI/UX design.',
   quickReplies: [
     'Explore Our Services',
     'Get Pricing Information',

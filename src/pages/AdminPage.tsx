@@ -13,6 +13,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import { BrandLogo, ForwardTSymbol } from '../components/BrandLogo';
 import {
   ADMIN_EMAIL,
   auth,
@@ -171,8 +172,9 @@ export function AdminPage({ config, onConfigUpdated, onNavigate }: AdminPageProp
 
   if (!authReady) {
     return (
-      <div className="min-h-screen pt-36 pb-20 flex items-center justify-center px-5">
-        <Loader2 className="h-6 w-6 animate-spin text-[var(--text-accent)]" />
+      <div className="min-h-screen pt-36 pb-20 flex flex-col items-center justify-center gap-4 px-5">
+        <ForwardTSymbol className="h-9 w-auto animate-pulse motion-reduce:animate-none" />
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--text-accent)]" />
       </div>
     );
   }
@@ -181,6 +183,9 @@ export function AdminPage({ config, onConfigUpdated, onNavigate }: AdminPageProp
     return (
       <div className="min-h-screen pt-36 pb-24 px-5 flex items-center justify-center">
         <div className="w-full max-w-md rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)] p-8 text-center space-y-5">
+          <div className="flex justify-center pb-1">
+            <BrandLogo size="admin" />
+          </div>
           <h1 className="text-2xl font-semibold text-[var(--text-primary)]">Admin Console</h1>
           <p className="text-sm text-[var(--text-muted)] leading-relaxed">
             Sign in with the authorized administrator Google account ({ADMIN_EMAIL}) to manage portfolio projects, the AI chatbot, knowledge base, collected leads, and chat transcripts.
@@ -208,6 +213,9 @@ export function AdminPage({ config, onConfigUpdated, onNavigate }: AdminPageProp
     return (
       <div className="min-h-screen pt-36 pb-24 px-5 flex items-center justify-center">
         <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-[var(--bg-surface)] shadow-[var(--card-shadow)] p-8 text-center space-y-4">
+          <div className="flex justify-center pb-1">
+            <BrandLogo size="compact" />
+          </div>
           <ShieldAlert className="h-8 w-8 text-rose-500 dark:text-rose-400 mx-auto" />
           <h1 className="text-xl font-semibold text-[var(--text-primary)]">Access Restricted</h1>
           <p className="text-sm text-[var(--text-muted)]">
@@ -233,7 +241,12 @@ export function AdminPage({ config, onConfigUpdated, onNavigate }: AdminPageProp
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-[var(--border-subtle)]">
           <div>
-            <p className="text-xs font-medium text-[var(--text-accent)] mb-1">Admin Console</p>
+            <div className="mb-2 flex items-center gap-2.5">
+              <ForwardTSymbol className="h-5 w-auto" />
+              <p className="text-xs font-medium text-[var(--text-accent)]">
+                TRAVIX SOLUTIONS · Admin Console
+              </p>
+            </div>
             <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
               Projects, Chatbot, Leads & Knowledge Base
             </h1>

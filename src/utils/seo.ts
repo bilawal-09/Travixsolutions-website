@@ -775,7 +775,24 @@ ${urls}
 
 export function buildRobotsTxt(originInput?: string): string {
   const origin = normalizeOrigin(originInput || DEFAULT_CANONICAL_ORIGIN);
-  return `User-agent: *
+  return `User-agent: Googlebot
+Allow: /
+Allow: /travix-favicon.ico
+Allow: /travix-favicon.png
+Allow: /favicon.ico
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Googlebot-Image
+Allow: /
+Allow: /travix-favicon.ico
+Allow: /travix-favicon.png
+Allow: /favicon.ico
+Allow: /brand/
+Disallow: /admin
+Disallow: /api/
+
+User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/

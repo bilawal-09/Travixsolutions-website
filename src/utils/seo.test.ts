@@ -108,6 +108,10 @@ test('buildSitemapXml and buildRobotsTxt generate valid standards-compliant outp
   assert.ok(!xml.includes('/admin</loc>'));
 
   const robots = buildRobotsTxt(ORIGIN);
+  assert.ok(robots.includes('User-agent: Googlebot'));
+  assert.ok(robots.includes('User-agent: Googlebot-Image'));
+  assert.ok(robots.includes('Allow: /travix-favicon.ico'));
+  assert.ok(robots.includes('Allow: /travix-favicon.png'));
   assert.ok(robots.includes('User-agent: *'));
   assert.ok(robots.includes('Disallow: /admin'));
   assert.ok(robots.includes('Disallow: /api/'));

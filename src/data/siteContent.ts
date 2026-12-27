@@ -131,7 +131,7 @@ export const SERVICES: ServiceItem[] = [
     index: '01',
     title: 'Web Development',
     shortDescription:
-    'Custom website development, responsive business websites, e-commerce stores, and scalable web applications for businesses worldwide.'
+    'Custom website development, responsive business websites, e-commerce stores, and scalable web applications for businesses worldwide.',
     iconName: 'Code2',
     featured: true,
     subServices: [

@@ -26,9 +26,12 @@ export function PortfolioCardVisual({
       <div className={`relative overflow-hidden bg-[var(--bg-secondary)] ${className}`}>
         <img
           src={src}
-          alt={project.title}
+          alt={`${project.title} — ${project.category} project by TRAVIXSOLUTIONS`}
+          width={800}
+          height={600}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />

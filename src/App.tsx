@@ -1,11 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Lenis from 'lenis';
-import { DEFAULT_SITE_CONFIG, PORTFOLIO_PROJECTS, SERVICES } from './data/siteContent';
+import { DEFAULT_SITE_CONFIG, PORTFOLIO_PROJECTS } from './data/siteContent';
 import { fetchSiteConfig, subscribePublishedProjects, testConnection } from './lib/firebase';
 import type { PageRoute, ProjectRecord, SiteConfig } from './types/site';
 import { sampleProjectToRecord } from './utils/projectValidation';
+import {
+  applySeoToDocument,
+  getSeoMetadata,
+  parseAppRoute,
+  resolveClientOrigin,
+} from './utils/seo';
+import {
+  applySearchConsoleVerification,
+  initGoogleAnalytics,
+  trackPageView,
+} from './utils/analytics';
 import { AiChatbotWidget } from './components/AiChatbotWidget';
+import { AmbientTechBackground } from './components/AmbientTechBackground';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FloatingContactButtons } from './components/FloatingContactButtons';
 import { Footer } from './components/Footer';
@@ -17,7 +29,6 @@ import {
   useMotionPreferences,
 } from './components/InteractiveMotion';
 import { Navbar } from './components/Navbar';
-import { AdminPage } from './pages/AdminPage';
 import { HomePage } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import {
@@ -31,106 +42,13 @@ import {
   ServicesPage,
 } from './pages/SubPages';
 
-function parseRoute(pathname: string): PageRoute {
-  const clean = pathname.replace(/\/+$/, '') || '/';
-  if (clean === '/') return { page: 'home' };
-  if (clean === '/about') return { page: 'about' };
-  if (clean === '/services') return { page: 'services' };
-  if (clean.startsWith('/services/')) {
-    const slug = clean.slice('/services/'.length);
-    return { page: 'service-detail', slug };
-  }
-  if (clean === '/portfolio') return { page: 'portfolio' };
-  if (clean.startsWith('/projects/')) {
-    const id = decodeURIComponent(clean.slice('/projects/'.length)).trim();
-    if (id) return { page: 'project-detail', id };
-  }
-  if (clean === '/process') return { page: 'process' };
-  if (clean === '/blog') return { page: 'blog' };
-  if (clean === '/contact') return { page: 'contact' };
-  if (clean === '/quote') return { page: 'quote' };
-  if (clean === '/admin') return { page: 'admin' };
-  return { page: 'home' };
-}
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((mod) => ({ default: mod.AdminPage })),
+);
 
-function getPageTitle(
-  route: PageRoute,
-  companyName: string,
-  projects: ProjectRecord[],
-): string {
-  switch (route.page) {
-    case 'home':
-      return `Travix Solutions | Web & Software Development Agency`;
-
-    case 'about':
-      return `About Travix Solutions | Our Technology Agency`;
-
-    case 'services':
-      return `Web, App & AI Development Services | Travix Solutions`;
-
-    case 'service-detail': {
-      const svc = SERVICES.find((s) => s.slug === route.slug);
-      return `${svc ? svc.title : 'Technology Services'} | Travix Solutions`;
-    }
-
-    case 'portfolio':
-      return `Our Portfolio | Web & Software Projects | Travix Solutions`;
-
-    case 'project-detail': {
-      const proj = projects.find((p) => p.id === route.id);
-      return `${proj ? proj.title : 'Project Details'} | Travix Solutions`;
-    }
-
-    case 'process':
-      return `Our Development Process | Travix Solutions`;
-
-    case 'blog':
-      return `Technology & Development Blog | Travix Solutions`;
-
-    case 'contact':
-      return `Contact Travix Solutions | Start Your Project`;
-
-    case 'quote':
-      return `Request a Project Quote | Travix Solutions`;
-
-    case 'admin':
-      return `Admin Console | Travix Solutions`;
-  }
-}
-
-function getPageDescription(route: PageRoute, projects: ProjectRecord[]): string {
-  switch (route.page) {
-    case 'home':
-      return 'Travix Solutions offers web development, custom software, mobile apps, and AI solutions worldwide.';
-    case 'about':
-      return 'Learn about Travix Solutions and our international technology services.';
-    case 'services':
-      return 'Explore our web development, app development, AI automation, chatbot, SEO, and design services.';
-    case 'service-detail': {
-      const service = SERVICES.find((s) => s.slug === route.slug);
-      return service?.shortDescription || 'Explore our technology services.';
-    }
-    case 'portfolio':
-      return 'Explore web development, mobile app, AI automation, and design projects.';
-    case 'project-detail': {
-      const project = projects.find((p) => p.id === route.id);
-      return project?.shortDescription || 'Explore our project details.';
-    }
-    case 'process':
-      return 'Discover our process for planning, designing, developing, and launching digital products.';
-    case 'blog':
-      return 'Read web development, technology, AI automation, and digital growth articles.';
-    case 'contact':
-      return 'Contact Travix Solutions to discuss your website, software, or AI project.';
-    case 'quote':
-      return 'Request a custom quote for web development, software, mobile apps, and AI solutions.';
-    case 'admin':
-      return 'Travix Solutions administration dashboard.';
-  }
-}
 export default function App() {
   const { reduced } = useMotionPreferences();
-  const [route, setRoute] = useState<PageRoute>(() => parseRoute(window.location.pathname));
+  const [route, setRoute] = useState<PageRoute>(() => parseAppRoute(window.location.pathname));
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
   const [liveProjects, setLiveProjects] = useState<ProjectRecord[]>([]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
@@ -157,41 +75,30 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    applySearchConsoleVerification();
+    initGoogleAnalytics();
+  }, []);
+
+  useEffect(() => {
     const onPopState = () => {
-      setRoute(parseRoute(window.location.pathname));
+      setRoute(parseAppRoute(window.location.pathname));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   useEffect(() => {
-  const title = getPageTitle(route, siteConfig.companyName, publicProjects);
-  const description = getPageDescription(route, publicProjects);
-
-  document.title = title;
-
-  let meta = document.querySelector('meta[name="description"]');
-
-  if (!meta) {
-    meta = document.createElement('meta');
-    meta.setAttribute('name', 'description');
-    document.head.appendChild(meta);
-  }
-
-  meta.setAttribute('content', description);
-    let canonical = document.querySelector('link[rel="canonical"]');
-
-if (!canonical) {
-  canonical = document.createElement('link');
-  canonical.setAttribute('rel', 'canonical');
-  document.head.appendChild(canonical);
-}
-
-canonical.setAttribute(
-  'href',
-  window.location.origin + window.location.pathname
-);
-}, [route, siteConfig.companyName, publicProjects]);
+    const meta = getSeoMetadata(
+      route,
+      siteConfig,
+      publicProjects,
+      resolveClientOrigin(),
+    );
+    applySeoToDocument(meta);
+    if (route.page !== 'admin') {
+      trackPageView(meta.canonicalPath, meta.title);
+    }
+  }, [route, siteConfig, publicProjects]);
 
   useEffect(() => {
     if (reduced) return;
@@ -216,7 +123,7 @@ canonical.setAttribute(
       window.history.pushState({}, '', path);
     }
     const pathOnly = path.split('?')[0];
-    setRoute(parseRoute(pathOnly));
+    setRoute(parseAppRoute(pathOnly));
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
@@ -225,13 +132,16 @@ canonical.setAttribute(
       ? `${route.page}-${route.slug}`
       : route.page === 'project-detail'
         ? `${route.page}-${route.id}`
-        : route.page;
+        : route.page === 'blog' && route.slug
+          ? `${route.page}-${route.slug}`
+          : route.page;
 
   return (
     <ThemeProvider>
       <ErrorBoundary>
         <div className="relative min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-x-clip">
         <ScrollProgressBar />
+        {route.page !== 'admin' && <AmbientTechBackground page={route.page} />}
         <MouseGlow />
         <CustomCursor />
 
@@ -280,15 +190,25 @@ canonical.setAttribute(
                 />
               )}
               {route.page === 'process' && <ProcessPage onNavigate={navigate} />}
-              {route.page === 'blog' && <BlogPage />}
+              {route.page === 'blog' && (
+                <BlogPage initialSlug={route.slug} onNavigate={navigate} />
+              )}
               {route.page === 'contact' && <ContactPage config={siteConfig} />}
               {route.page === 'quote' && <QuotePage config={siteConfig} />}
               {route.page === 'admin' && (
-                <AdminPage
-                  config={siteConfig}
-                  onConfigUpdated={(next) => setSiteConfig(next)}
-                  onNavigate={navigate}
-                />
+                <Suspense
+                  fallback={
+                    <div className="min-h-[60vh] flex items-center justify-center text-sm text-[var(--text-secondary)]">
+                      Loading Admin Console…
+                    </div>
+                  }
+                >
+                  <AdminPage
+                    config={siteConfig}
+                    onConfigUpdated={(next) => setSiteConfig(next)}
+                    onNavigate={navigate}
+                  />
+                </Suspense>
               )}
             </motion.div>
           </AnimatePresence>

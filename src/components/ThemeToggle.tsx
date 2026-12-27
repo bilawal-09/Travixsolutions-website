@@ -16,7 +16,13 @@ export function ThemeToggle({ className = '' }: ThemeToggleProps) {
     <button
       type="button"
       data-testid="theme-toggle"
-      onClick={toggleTheme}
+      onClick={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        toggleTheme({
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        });
+      }}
       aria-label={nextLabel}
       aria-pressed={isDark}
       title={nextLabel}

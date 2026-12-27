@@ -6,7 +6,7 @@ export type PageRoute =
   | { page: 'portfolio' }
   | { page: 'project-detail'; id: string }
   | { page: 'process' }
-  | { page: 'blog' }
+  | { page: 'blog'; slug?: string }
   | { page: 'contact' }
   | { page: 'quote' }
   | { page: 'admin' };

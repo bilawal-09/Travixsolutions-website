@@ -116,7 +116,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                 transition={{ duration: 0.7, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
                 className="max-w-xl text-base sm:text-lg text-[var(--text-muted)] leading-relaxed"
               >
-              We are Travix Solutions, an international remote technology agency delivering professional web development, custom software development, AI automation, and digital solutions for businesses worldwide. We turn ambitious ideas into powerful digital experiences through intelligent technology, creative design, and reliable software solutions.
+                We transform ambitious ideas into powerful digital experiences through intelligent technology, creative design, and innovative solutions.
               </motion.p>
 
               <motion.div
@@ -138,14 +138,17 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                   <ArrowRight className="h-4 w-4" />
                 </MagneticButton>
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/quote')}
+                <a
+                  href="/quote"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/quote');
+                  }}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-3.5 text-sm font-medium text-[var(--text-primary)] shadow-[var(--card-shadow)] hover:border-[#7C3AED]/60 dark:hover:border-[#A78BFA]/60 hover:bg-[#7C3AED]/6 dark:hover:bg-[#7C3AED]/10 transition-colors whitespace-nowrap"
                 >
                   Let&apos;s Work Together
                   <ArrowUpRight className="h-4 w-4 text-[var(--text-accent)]" />
-                </button>
+                </a>
               </motion.div>
 
               <motion.div
@@ -182,7 +185,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
       </section>
 
       {/* TECHNOLOGIES SECTION */}
-      <section aria-label="Technologies we work with" className="border-y border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+      <section aria-label="Technologies we work with" className="border-y border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-10">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <p className="text-xs font-medium text-[var(--text-muted)] shrink-0">
@@ -212,14 +215,17 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                 Everything You Need to Grow Digitally.
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('/services')}
+            <a
+              href="/services"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/services');
+              }}
               className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-accent)] hover:text-[var(--text-primary)] transition-colors self-start md:self-auto whitespace-nowrap"
             >
               View All Services
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </a>
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -246,9 +252,10 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                       {service.shortDescription}
                     </p>
 
-                    <button
-                      type="button"
+                    <a
+                      href={`/services/${service.slug}`}
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         onNavigate(`/services/${service.slug}`);
                       }}
@@ -256,7 +263,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                     >
                       Learn More
                       <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                    </a>
                   </div>
                 </TiltCard>
               </Reveal>
@@ -266,16 +273,19 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
       </section>
 
       {/* ABOUT SECTION */}
-      <section className="py-24 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+      <section className="py-24 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
             <Reveal className="lg:col-span-6">
               <div className="relative h-full min-h-[340px] rounded-2xl overflow-hidden border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)]">
                 <img
                   src={ABOUT_IMAGE}
-                  alt="Modern international software engineering and design studio"
+                  alt="TRAVIXSOLUTIONS software engineering, AI automation, and UI/UX design workspace in Lahore, Pakistan"
+                  width={1200}
+                  height={800}
                   referrerPolicy="no-referrer"
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
                 <div
@@ -313,14 +323,17 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
               </div>
 
               <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/about')}
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/about');
+                  }}
                   className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--text-primary)] shadow-[var(--card-shadow)] hover:border-[#7C3AED]/60 dark:hover:border-[#A78BFA]/60 hover:text-[var(--text-accent)] transition-colors"
                 >
                   More About Our Team
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </a>
               </div>
             </Reveal>
           </div>
@@ -361,7 +374,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
       </section>
 
       {/* PORTFOLIO SECTION */}
-      <section id="portfolio" className="py-24 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+      <section id="portfolio" className="py-24 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div className="max-w-2xl">
@@ -375,14 +388,17 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                   : 'Illustrative sample projects showcasing our design and engineering direction. Add live projects anytime in the Admin Console.'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('/portfolio')}
+            <a
+              href="/portfolio"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/portfolio');
+              }}
               className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-accent)] hover:text-[var(--text-primary)] self-start lg:self-auto whitespace-nowrap"
             >
               Open Full Portfolio
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </a>
           </Reveal>
 
           <div
@@ -456,14 +472,17 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                     <p className="text-sm text-[var(--text-muted)] leading-relaxed flex-1 mb-5">
                       {project.shortDescription}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/projects/${encodeURIComponent(project.id)}`)}
+                    <a
+                      href={`/projects/${encodeURIComponent(project.id)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/projects/${encodeURIComponent(project.id)}`);
+                      }}
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--text-accent)] transition-colors self-start"
                     >
                       View Details
                       <ArrowUpRight className="h-4 w-4 text-[var(--text-accent)]" />
-                    </button>
+                    </a>
                   </div>
                 </motion.article>
               ))}
@@ -487,7 +506,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
       </section>
 
       {/* TESTIMONIALS (clearly labeled sample) */}
-      <section className="py-24 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+      <section className="py-24 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <Reveal className="max-w-2xl mb-14">
             <p className="text-sm font-medium text-[var(--text-accent)] mb-3">Client Feedback</p>
@@ -555,7 +574,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
       </section>
 
       {/* CONTACT SECTION */}
-      <section id="contact" className="py-24 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+      <section id="contact" className="py-24 sm:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <Reveal className="lg:col-span-5 space-y-6">

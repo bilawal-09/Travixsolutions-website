@@ -194,7 +194,7 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] dark:bg-[var(--bg-primary)]">
+    <footer className="relative z-10 overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 dark:bg-[var(--bg-primary)]/72 backdrop-blur-[2px]">
       {/* Subtle top accent hairline */}
       <div
         aria-hidden="true"
@@ -219,13 +219,17 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
               <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                 Company / About Us
               </h3>
-              <button
-                type="button"
-                onClick={() => onNavigate('/')}
-                className="group rounded-lg text-left focus-visible:outline-[var(--text-accent)]"
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/');
+                }}
+                aria-label={`${AGENCY_NAME} Home`}
+                className="group inline-block rounded-lg text-left focus-visible:outline-[var(--text-accent)]"
               >
                 <BrandMark name={AGENCY_NAME} size="footer" />
-              </button>
+              </a>
             </div>
 
             <p className="max-w-sm text-sm leading-relaxed text-[var(--text-muted)]">
@@ -236,9 +240,12 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
               <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-[var(--text-muted)]">
                 {QUICK_LINKS.map((link) => (
                   <li key={link.path}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(link.path)}
+                    <a
+                      href={link.path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(link.path);
+                      }}
                       className="group inline-flex items-center gap-1.5 text-left transition-all duration-200 hover:translate-x-0.5 hover:text-[var(--text-accent)]"
                     >
                       <span
@@ -246,7 +253,7 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
                         className="h-1 w-1 rounded-full bg-[#7C3AED]/40 transition-all duration-200 group-hover:w-2 group-hover:bg-gradient-to-r group-hover:from-[#7C3AED] group-hover:to-[#3B82F6] dark:bg-[#A78BFA]/45"
                       />
                       <span>{link.label}</span>
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -421,14 +428,17 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
               </a>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('/quote')}
+            <a
+              href="/quote"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/quote');
+              }}
               className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:brightness-105"
             >
               <span>Start a Project</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </button>
+            </a>
           </div>
         </div>
 
@@ -493,7 +503,14 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
           </div>
 
           <div className="flex items-center gap-4">
-           
+            <button
+              type="button"
+              onClick={() => onNavigate('/admin')}
+              className="text-xs text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-accent)]"
+            >
+              Admin Console
+            </button>
+            <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border-default)]" />
             <button
               type="button"
               onClick={scrollToTop}

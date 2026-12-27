@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -87,8 +87,11 @@ export function AboutPage({
             <div className="h-full min-h-[340px] rounded-2xl overflow-hidden border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)]">
               <img
                 src={ABOUT_IMAGE}
-                alt="International engineering and creative studio workspace"
+                alt="TRAVIXSOLUTIONS engineering and creative studio workspace in Lahore, Pakistan"
+                width={1200}
+                height={800}
                 referrerPolicy="no-referrer"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>
@@ -115,27 +118,33 @@ export function AboutPage({
               </div>
             </div>
             <div className="pt-2 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => onNavigate('/quote')}
+              <a
+                href="/quote"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/quote');
+                }}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-sm font-medium text-[#FAFAFA] hover:bg-[#6D28D9] transition-colors"
               >
                 Start a Conversation
                 <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/services')}
+              </a>
+              <a
+                href="/services"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/services');
+                }}
                 className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--text-primary)] shadow-[var(--card-shadow)] hover:border-[#7C3AED]/50 dark:hover:border-[#A78BFA]/50 transition-colors"
               >
                 Explore Services
-              </button>
+              </a>
             </div>
           </Reveal>
         </div>
       </section>
 
-      <section className="py-20 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+      <section className="py-20 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] tracking-tight mb-10">
             Why Teams Work With Us
@@ -207,9 +216,10 @@ export function ServicesPage({ onNavigate }: { onNavigate: (path: string) => voi
                       </li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
+                  <a
+                    href={`/services/${service.slug}`}
                     onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
                       onNavigate(`/services/${service.slug}`);
                     }}
@@ -217,7 +227,7 @@ export function ServicesPage({ onNavigate }: { onNavigate: (path: string) => voi
                   >
                     View Service Details
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </a>
                 </div>
               </TiltCard>
             </Reveal>
@@ -247,14 +257,17 @@ export function ServiceDetailPage({
           className="pointer-events-none absolute -top-24 right-1/4 h-[380px] w-[520px] rounded-full bg-gradient-to-r from-[#7C3AED]/12 to-[#3B82F6]/10 dark:from-[#7C3AED]/16 dark:to-[#3B82F6]/10 blur-[120px]"
         />
         <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
-          <button
-            type="button"
-            onClick={() => onNavigate('/services')}
+          <a
+            href="/services"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/services');
+            }}
             className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] mb-8 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             All Services
-          </button>
+          </a>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <div className="max-w-3xl">
@@ -274,14 +287,17 @@ export function ServiceDetailPage({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate(`/quote?service=${encodeURIComponent(service.title)}`)}
+            <a
+              href={`/quote?service=${encodeURIComponent(service.title)}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/quote?service=${encodeURIComponent(service.title)}`);
+              }}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-medium text-[#FAFAFA] shadow-[0_12px_28px_rgba(124,58,237,0.34)] hover:bg-[#6D28D9] transition-colors shrink-0 self-start lg:self-auto"
             >
               Get a Quote
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -407,16 +423,19 @@ export function ServiceDetailPage({
             <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-6">Explore Other Services</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {otherServices.map((other) => (
-                <button
+                <a
                   key={other.slug}
-                  type="button"
-                  onClick={() => onNavigate(`/services/${other.slug}`)}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)] p-5 text-left hover:border-[#7C3AED]/35 dark:hover:border-[#A78BFA]/35 transition-colors"
+                  href={`/services/${other.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/services/${other.slug}`);
+                  }}
+                  className="block rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)] p-5 text-left hover:border-[#7C3AED]/35 dark:hover:border-[#A78BFA]/35 transition-colors"
                 >
                   <p className="font-[var(--font-mono)] text-xs text-[var(--text-accent)] mb-2">{other.index}</p>
-                  <p className="text-base font-semibold text-[var(--text-primary)] mb-1">{other.title}</p>
+                  <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1">{other.title}</h3>
                   <p className="text-xs text-[var(--text-muted)] line-clamp-2">{other.shortDescription}</p>
-                </button>
+                </a>
               ))}
             </div>
           </div>
@@ -572,14 +591,17 @@ export function PortfolioPage({
                           <p className="text-sm text-[var(--text-muted)] leading-relaxed flex-1 mb-5">
                             {project.shortDescription}
                           </p>
-                          <button
-                            type="button"
-                            onClick={() => onNavigate(`/projects/${encodeURIComponent(project.id)}`)}
+                          <a
+                            href={`/projects/${encodeURIComponent(project.id)}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onNavigate(`/projects/${encodeURIComponent(project.id)}`);
+                            }}
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--text-accent)] self-start"
                           >
                             View Details
                             <ArrowUpRight className="h-4 w-4 text-[var(--text-accent)]" />
-                          </button>
+                          </a>
                         </div>
                       </article>
                     ))}
@@ -658,14 +680,17 @@ export function PortfolioPage({
                           <p className="text-sm text-[var(--text-muted)] leading-relaxed flex-1 mb-5">
                             {project.shortDescription}
                           </p>
-                          <button
-                            type="button"
-                            onClick={() => onNavigate(`/projects/${encodeURIComponent(project.id)}`)}
+                          <a
+                            href={`/projects/${encodeURIComponent(project.id)}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onNavigate(`/projects/${encodeURIComponent(project.id)}`);
+                            }}
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--text-accent)] self-start"
                           >
                             View Details
                             <ArrowUpRight className="h-4 w-4 text-[var(--text-accent)]" />
-                          </button>
+                          </a>
                         </div>
                       </article>
                     ))}
@@ -692,14 +717,17 @@ export function ProcessPage({ onNavigate }: { onNavigate: (path: string) => void
         <div className="mx-auto max-w-[1100px] px-5 sm:px-8">
           <ProcessTimeline />
           <div className="mt-16 text-center">
-            <button
-              type="button"
-              onClick={() => onNavigate('/quote')}
+            <a
+              href="/quote"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/quote');
+              }}
               className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-medium text-[#FAFAFA] hover:bg-[#6D28D9] transition-colors"
             >
               Start Step 01 — Discovery
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -707,8 +735,34 @@ export function ProcessPage({ onNavigate }: { onNavigate: (path: string) => void
   );
 }
 
-export function BlogPage() {
-  const [activePost, setActivePost] = useState<BlogPost | null>(null);
+export function BlogPage({
+  initialSlug,
+  onNavigate,
+}: {
+  initialSlug?: string;
+  onNavigate?: (path: string) => void;
+} = {}) {
+  const [activePost, setActivePost] = useState<BlogPost | null>(() =>
+    initialSlug ? BLOG_POSTS.find((p) => p.id === initialSlug) || null : null,
+  );
+
+  useEffect(() => {
+    if (!initialSlug) {
+      setActivePost(null);
+      return;
+    }
+    setActivePost(BLOG_POSTS.find((p) => p.id === initialSlug) || null);
+  }, [initialSlug]);
+
+  const openPost = (post: BlogPost) => {
+    setActivePost(post);
+    if (onNavigate) onNavigate(`/blog/${post.id}`);
+  };
+
+  const closePost = () => {
+    setActivePost(null);
+    if (onNavigate && initialSlug) onNavigate('/blog');
+  };
 
   return (
     <div>
@@ -735,14 +789,17 @@ export function BlogPage() {
               </p>
               <div className="flex items-center justify-between pt-4 border-t border-[var(--border-subtle)]">
                 <span className="text-xs text-[var(--text-muted)]">{post.date}</span>
-                <button
-                  type="button"
-                  onClick={() => setActivePost(post)}
+                <a
+                  href={`/blog/${post.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openPost(post);
+                  }}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-accent)] hover:text-[var(--text-primary)]"
                 >
                   Read Article
                   <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                </a>
               </div>
             </article>
           ))}
@@ -756,7 +813,7 @@ export function BlogPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--bg-modal-backdrop)] backdrop-blur-md p-4"
-            onClick={() => setActivePost(null)}
+            onClick={closePost}
           >
             <motion.div
               role="dialog"
@@ -774,7 +831,7 @@ export function BlogPage() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setActivePost(null)}
+                  onClick={closePost}
                   aria-label="Close article"
                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-default)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
@@ -808,6 +865,7 @@ export function ContactPage({ config }: { config: SiteConfig }) {
       <section className="py-20">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-5 space-y-6">
+            <h2 className="sr-only">Contact Details</h2>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)] p-6 space-y-5 text-sm">
               <div className="flex items-start gap-3">
                 <Mail className="h-5 w-5 text-[var(--text-accent)] shrink-0 mt-0.5" />

@@ -7,6 +7,15 @@ import dotenv from 'dotenv';
 import { z } from 'zod';
 import { GoogleGenAI } from '@google/genai';
 import { buildChatbotSystemInstruction } from './src/utils/chatbotPrompt.ts';
+import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  getSeoMetadata,
+  injectSeoIntoHtml,
+  parseAppRoute,
+} from './src/utils/seo.ts';
+import { DEFAULT_SITE_CONFIG, PORTFOLIO_PROJECTS } from './src/data/siteContent.ts';
+import { sampleProjectToRecord } from './src/utils/projectValidation.ts';
 import type { SiteConfig } from './src/types/site.ts';
 
 dotenv.config();
@@ -552,6 +561,34 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
+const sampleProjectRecords = PORTFOLIO_PROJECTS.map(sampleProjectToRecord);
+
+function resolveRequestOrigin(req: express.Request): string {
+  const configured = process.env.VITE_SITE_URL || process.env.APP_URL;
+  if (configured && /^https?:\/\//i.test(configured.trim()) && !configured.includes('MY_APP_URL')) {
+    return configured.trim().replace(/\/+$/, '');
+  }
+  const host = req.get('host');
+  if (host) {
+    return `${req.protocol}://${host}`;
+  }
+  return 'https://travixsolutions.com';
+}
+
+app.get('/robots.txt', (req, res) => {
+  const origin = resolveRequestOrigin(req);
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(buildRobotsTxt(origin));
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = resolveRequestOrigin(req);
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(buildSitemapXml(origin, sampleProjectRecords));
+});
+
 async function startServer() {
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
@@ -562,7 +599,17 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        index: false,
+        maxAge: '1h',
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      }),
+    );
     app.get('*', (req, res) => {
       if (req.path.startsWith('/api/')) {
         res.status(404).json({ error: 'API route not found.' });
@@ -570,7 +617,19 @@ async function startServer() {
       }
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
+        try {
+          const baseHtml = fs.readFileSync(indexFile, 'utf8');
+          const route = parseAppRoute(req.path);
+          const origin = resolveRequestOrigin(req);
+          const meta = getSeoMetadata(route, DEFAULT_SITE_CONFIG, sampleProjectRecords, origin);
+          if (route.page === 'admin') {
+            res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+          }
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.send(injectSeoIntoHtml(baseHtml, meta));
+        } catch {
+          res.sendFile(indexFile);
+        }
       } else {
         res.status(500).send('Build output missing. Run npm run build first.');
       }

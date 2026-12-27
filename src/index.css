@@ -133,6 +133,50 @@ html.theme-transitioning h4 {
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Cinematic full-screen organic liquid ink spread / retract via View Transitions API */
+html.ink-transition-active::view-transition {
+  /* Luminous Royal Purple liquid ribbon exposed strictly in the gap between inner & outer cutouts */
+  background: linear-gradient(
+    135deg,
+    #4c1d95 0%,
+    #7c3aed 38%,
+    #a855f7 68%,
+    #6d28d9 100%
+  );
+  pointer-events: none;
+}
+
+html.ink-transition-active::view-transition-group(root),
+html.ink-transition-active::view-transition-image-pair(root) {
+  animation: none;
+  isolation: isolate;
+}
+
+html.ink-transition-active::view-transition-old(root),
+html.ink-transition-active::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  will-change: clip-path;
+}
+
+/* Dark Mode activation: Light page stays crisp outside the cutout; Dark page spreads organically inside */
+html.ink-transition-active[data-ink-direction='to-dark']::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.ink-transition-active[data-ink-direction='to-dark']::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Light Mode activation: Light page stays crisp outside the cutout; Dark ink retracts organically inside */
+html.ink-transition-active[data-ink-direction='to-light']::view-transition-new(root) {
+  z-index: 1;
+}
+
+html.ink-transition-active[data-ink-direction='to-light']::view-transition-old(root) {
+  z-index: 2;
+}
+
 .custom-cursor-active,
 .custom-cursor-active a,
 .custom-cursor-active button,
@@ -214,8 +258,69 @@ html.theme-transitioning h4 {
   box-shadow: var(--card-shadow);
 }
 
+@keyframes ambientDashFlow {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ambientSlowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ambientAuraPulse {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ambient-dash-flow {
+  stroke-dasharray: 90 150;
+  animation: ambientDashFlow 16s linear infinite;
+}
+
+.ambient-dash-flow-slow {
+  stroke-dasharray: 120 180;
+  animation: ambientDashFlow 24s linear infinite reverse;
+}
+
+.ambient-slow-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ambientSlowSpin 70s linear infinite;
+}
+
+.ambient-aura-pulse {
+  animation: ambientAuraPulse 9s ease-in-out infinite;
+}
+
+.ambient-word-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(109, 40, 217, 0.9);
+}
+
+.dark .ambient-word-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(168, 85, 247, 0.92);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-gentle-float {
+  .animate-gentle-float,
+  .ambient-dash-flow,
+  .ambient-dash-flow-slow,
+  .ambient-slow-spin,
+  .ambient-aura-pulse {
     animation: none;
   }
   .gradient-border-hover:hover::before {

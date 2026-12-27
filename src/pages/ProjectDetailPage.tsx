@@ -128,14 +128,17 @@ export function ProjectDetailPage({
         <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto">
           This project may have been removed or moved back to draft status.
         </p>
-        <button
-          type="button"
-          onClick={() => onNavigate('/portfolio')}
+        <a
+          href="/portfolio"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('/portfolio');
+          }}
           className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#6D28D9]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Portfolio
-        </button>
+        </a>
       </div>
     );
   }
@@ -151,14 +154,17 @@ export function ProjectDetailPage({
     <div className="pt-28 pb-24">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         {/* Back link */}
-        <button
-          type="button"
-          onClick={() => onNavigate('/portfolio')}
+        <a
+          href="/portfolio"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('/portfolio');
+          }}
           className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-accent)] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Portfolio
-        </button>
+        </a>
 
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[var(--border-subtle)]">
@@ -225,7 +231,11 @@ export function ProjectDetailPage({
               <div className="group relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)] aspect-[16/9]">
                 <img
                   src={gallery[activeIdx] || gallery[0]}
-                  alt={`${project.title} screenshot ${activeIdx + 1}`}
+                  alt={`${project.title} — ${project.category} screenshot ${activeIdx + 1} by TRAVIXSOLUTIONS`}
+                  width={1280}
+                  height={720}
+                  loading="eager"
+                  decoding="async"
                   onClick={() => setLightboxOpen(true)}
                   className="h-full w-full cursor-zoom-in object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
                 />
@@ -267,7 +277,11 @@ export function ProjectDetailPage({
                     >
                       <img
                         src={imgUrl}
-                        alt={`${project.title} thumbnail ${idx + 1}`}
+                        alt={`${project.title} — ${project.category} thumbnail ${idx + 1} by TRAVIXSOLUTIONS`}
+                        width={240}
+                        height={180}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     </button>
@@ -345,14 +359,17 @@ export function ProjectDetailPage({
               <p className="text-sm text-[var(--text-muted)] leading-relaxed">
                 Tell us about your goals, timeline, and required features. Our team will reply with a tailored plan.
               </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('/quote')}
+              <a
+                href="/quote"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/quote');
+                }}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] px-5 py-3 text-sm font-semibold text-white hover:brightness-105 transition-all"
               >
                 Start Your Project
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </a>
             </div>
           </aside>
         </div>
@@ -364,14 +381,17 @@ export function ProjectDetailPage({
               <h2 className="text-2xl font-semibold text-[var(--text-primary)]">
                 More Projects
               </h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('/portfolio')}
+              <a
+                href="/portfolio"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/portfolio');
+                }}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-accent)] hover:text-[var(--text-primary)]"
               >
                 View All
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </a>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -391,14 +411,17 @@ export function ProjectDetailPage({
                     <p className="text-xs text-[var(--text-muted)] line-clamp-2 flex-1 mb-4">
                       {item.shortDescription}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/projects/${item.id}`)}
+                    <a
+                      href={`/projects/${encodeURIComponent(item.id)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/projects/${encodeURIComponent(item.id)}`);
+                      }}
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--text-accent)] self-start"
                     >
                       View Details
                       <ArrowRight className="h-3.5 w-3.5 text-[var(--text-accent)]" />
-                    </button>
+                    </a>
                   </div>
                 </article>
               ))}
@@ -427,7 +450,8 @@ export function ProjectDetailPage({
             </button>
             <img
               src={gallery[activeIdx]}
-              alt={`${project.title} full view`}
+              alt={`${project.title} — ${project.category} full resolution preview`}
+              decoding="async"
               onClick={(e) => e.stopPropagation()}
               className="max-h-[88vh] max-w-[92vw] rounded-xl object-contain"
             />

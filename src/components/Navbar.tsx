@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { SERVICES } from '../data/siteContent';
 import type { PageRoute } from '../types/site';
-import { MagneticButton } from './InteractiveMotion';
+import { MagneticButton, useMotionPreferences } from './InteractiveMotion';
 import { ServiceIcon } from './ServiceIcon';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -14,6 +14,100 @@ interface NavbarProps {
 }
 
 export const OFFICIAL_LOGO_SRC = '/assets/aistudio/Futuristic_Neon_Purple_T_Emblem_a809dcd7.png';
+
+const BUBBLE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 400,
+  damping: 30,
+  mass: 0.72,
+};
+
+const ACTIVE_BUBBLE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 340,
+  damping: 28,
+  mass: 0.8,
+};
+
+const FLOATING_PARTICLES = [
+  { id: 'p1', size: 'h-2 w-2', left: '12%', top: '-4px', dx: -6, dy: -11, delay: 0, dur: 1.9 },
+  { id: 'p2', size: 'h-1.5 w-1.5', left: '78%', top: '-2px', dx: 7, dy: -10, delay: 0.14, dur: 2.1 },
+  { id: 'p3', size: 'h-1.5 w-1.5', left: '28%', bottom: '-4px', dx: -4, dy: 9, delay: 0.28, dur: 1.8 },
+  { id: 'p4', size: 'h-2 w-2', left: '90%', bottom: '-3px', dx: 8, dy: 8, delay: 0.08, dur: 2.2 },
+  { id: 'p5', size: 'h-1 w-1', left: '52%', top: '-6px', dx: 2, dy: -12, delay: 0.22, dur: 1.7 },
+] as const;
+
+function NavBubbleParticles({ reduced }: { reduced: boolean }) {
+  if (reduced) return null;
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute -inset-x-3 -inset-y-2 z-0 overflow-visible">
+      {FLOATING_PARTICLES.map((p) => (
+        <motion.span
+          key={p.id}
+          initial={{ opacity: 0, scale: 0.3, x: 0, y: 0 }}
+          animate={{
+            opacity: [0, 0.85, 0.55, 0],
+            scale: [0.35, 1.05, 0.85, 0.4],
+            x: [0, p.dx * 0.5, p.dx],
+            y: [0, p.dy * 0.55, p.dy],
+          }}
+          exit={{ opacity: 0, scale: 0.2 }}
+          transition={{
+            duration: p.dur,
+            delay: p.delay,
+            repeat: Infinity,
+            ease: 'easeOut',
+          }}
+          style={{
+            left: p.left,
+            top: 'top' in p ? p.top : undefined,
+            bottom: 'bottom' in p ? p.bottom : undefined,
+          }}
+          className={`absolute rounded-full border border-[#A855F7]/65 bg-gradient-to-br from-white/80 via-[#A855F7]/55 to-[#7C3AED]/70 shadow-[0_0_8px_rgba(124,58,237,0.55)] dark:from-[#E9D5FF]/90 dark:via-[#A855F7]/65 dark:to-[#7C3AED]/85 ${p.size}`}
+        />
+      ))}
+    </span>
+  );
+}
+
+function LiquidGlassBubble({
+  variant,
+  layoutId,
+  reduced,
+}: {
+  variant: 'active' | 'hover';
+  layoutId: string;
+  reduced: boolean;
+}) {
+  const isActive = variant === 'active';
+  return (
+    <motion.span
+      layoutId={layoutId}
+      aria-hidden="true"
+      transition={reduced ? { duration: 0.1 } : isActive ? ACTIVE_BUBBLE_SPRING : BUBBLE_SPRING}
+      className={`pointer-events-none absolute -inset-x-3 -inset-y-1.5 rounded-full backdrop-blur-md ${
+        isActive
+          ? 'z-0 border border-[#7C3AED]/38 bg-gradient-to-b from-[#7C3AED]/16 via-[#A855F7]/14 to-[#7C3AED]/20 shadow-[0_0_20px_rgba(124,58,237,0.3),inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-[#A855F7]/48 dark:bg-gradient-to-b dark:from-[#7C3AED]/30 dark:via-[#A855F7]/24 dark:to-[#7C3AED]/18 dark:shadow-[0_0_22px_rgba(124,58,237,0.38),inset_0_1px_0_rgba(255,255,255,0.28)]'
+          : 'z-[1] border border-[#A855F7]/35 bg-gradient-to-b from-[#A855F7]/20 via-[#7C3AED]/16 to-[#A855F7]/12 shadow-[0_0_24px_rgba(124,58,237,0.35),inset_0_1px_0_rgba(255,255,255,0.55)] dark:border-[#A855F7]/45 dark:bg-gradient-to-b dark:from-[#A855F7]/28 dark:via-[#7C3AED]/24 dark:to-[#09090B]/20 dark:shadow-[0_0_26px_rgba(124,58,237,0.42),inset_0_1px_0_rgba(255,255,255,0.32)]'
+      }`}
+    >
+      {/* Liquid-glass top specular reflection */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-2.5 top-[2px] h-[36%] rounded-full bg-gradient-to-b from-white/45 to-transparent dark:from-white/25"
+      />
+      {/* Subtle lower purple caustic glow */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-3 bottom-[1px] h-[28%] rounded-full blur-[3px] ${
+          isActive
+            ? 'bg-gradient-to-r from-[#7C3AED]/25 via-[#A855F7]/40 to-[#7C3AED]/25'
+            : 'bg-gradient-to-r from-[#7C3AED]/30 via-[#A855F7]/50 to-[#7C3AED]/30'
+        }`}
+      />
+    </motion.span>
+  );
+}
 
 export function BrandMark({
   name,
@@ -38,7 +132,10 @@ export function BrandMark({
       >
         <img
           src={OFFICIAL_LOGO_SRC}
-          alt={`${name} logo`}
+          alt={`${name} — IT Services Agency Logo`}
+          width={44}
+          height={44}
+          decoding="async"
           className="h-full w-full scale-[1.12] object-cover transition-transform duration-300 ease-out group-hover:scale-[1.18] motion-reduce:transform-none"
         />
       </span>
@@ -52,8 +149,11 @@ export function BrandMark({
 }
 
 export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
+  const { reduced, touch } = useMotionPreferences();
   const [scrolled, setScrolled] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [hoveredServiceSlug, setHoveredServiceSlug] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -78,6 +178,8 @@ export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
 
   const handleLink = (path: string) => {
     setServicesOpen(false);
+    setHoveredKey(null);
+    setHoveredServiceSlug(null);
     setMobileOpen(false);
     onNavigate(path);
   };
@@ -93,6 +195,8 @@ export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
 
   const isServicesActive =
     currentRoute.page === 'services' || currentRoute.page === 'service-detail';
+
+  const showParticles = !reduced && !touch;
 
   return (
     <header
@@ -113,143 +217,285 @@ export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
           <BrandMark name={companyName} />
         </a>
 
-        <nav
-          aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-6 text-sm text-[var(--text-muted)]"
-        >
-          {navItems.slice(0, 2).map((item) => (
-            <a
-              key={item.path}
-              href={item.path}
-              onClick={(e) => {
-                e.preventDefault();
-                handleLink(item.path);
-              }}
-              className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors ${
-                item.active ? 'text-[var(--text-primary)] font-medium' : 'hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {item.label}
-              <span
-                className={`absolute left-0 -bottom-0.5 h-[1.5px] bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] transition-all duration-200 ${
-                  item.active ? 'w-full' : 'w-0 group-hover:w-full'
-                }`}
-              />
-            </a>
-          ))}
-
-          <div
-            ref={dropdownRef}
-            className="relative"
-            onMouseEnter={() => {
-              if (!servicesOpen) {
-                openedByHoverAtRef.current = Date.now();
-                setServicesOpen(true);
-              }
-            }}
-            onMouseLeave={() => setServicesOpen(false)}
+        <LayoutGroup id="travix-navbar-bubbles">
+          <nav
+            aria-label="Primary navigation"
+            onMouseLeave={() => setHoveredKey(null)}
+            className="hidden lg:flex items-center gap-6 text-sm text-[var(--text-muted)]"
           >
-            <button
-              type="button"
-              aria-expanded={servicesOpen}
-              aria-haspopup="menu"
-              onClick={() => {
-                if (servicesOpen && Date.now() - openedByHoverAtRef.current < 450) {
-                  return;
-                }
-                setServicesOpen((prev) => !prev);
-              }}
-              className={`group relative inline-flex items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors ${
-                isServicesActive ? 'text-[var(--text-primary)] font-medium' : 'hover:text-[var(--text-primary)]'
-              }`}
-            >
-              Services
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  servicesOpen ? 'rotate-180 text-[var(--text-accent)]' : ''
-                }`}
-              />
-              <span
-                className={`absolute left-0 -bottom-0.5 h-[1.5px] bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] transition-all duration-200 ${
-                  isServicesActive ? 'w-full' : 'w-0 group-hover:w-full'
-                }`}
-              />
-            </button>
-
-            <AnimatePresence>
-              {servicesOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                  role="menu"
-                  className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[540px]"
+            {navItems.slice(0, 2).map((item) => {
+              const isHovered = hoveredKey === item.path;
+              return (
+                <a
+                  key={item.path}
+                  href={item.path}
+                  onMouseEnter={() => setHoveredKey(item.path)}
+                  onFocus={() => setHoveredKey(item.path)}
+                  onBlur={() => setHoveredKey((prev) => (prev === item.path ? null : prev))}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink(item.path);
+                  }}
+                  className={`group relative isolate py-1 whitespace-nowrap shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A855F7] transition-colors duration-200 ${
+                    item.active
+                      ? 'text-[var(--text-primary)] font-medium'
+                      : isHovered
+                        ? 'text-[var(--text-primary)]'
+                        : 'hover:text-[var(--text-primary)]'
+                  }`}
                 >
-                  <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-panel)] backdrop-blur-xl p-4 shadow-[0_24px_60px_rgba(15,23,42,0.16)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {SERVICES.map((service) => (
-                        <button
-                          key={service.slug}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => handleLink(`/services/${service.slug}`)}
-                          className="flex items-start gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-[#7C3AED]/10 dark:hover:bg-[#7C3AED]/12 focus-visible:bg-[#7C3AED]/15"
-                        >
-                          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#7C3AED]/12 text-[var(--text-accent)]">
-                            <ServiceIcon name={service.iconName} className="h-4 w-4" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block text-sm font-medium text-[var(--text-primary)]">
-                              {service.title}
-                            </span>
-                            <span className="block text-xs text-[var(--text-muted)] line-clamp-1 mt-0.5">
-                              {service.subServices[0]}
-                            </span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                    <div className="mt-3 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between px-1">
-                      <span className="text-xs text-[var(--text-muted)]">
-                        Full-spectrum digital capabilities
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleLink('/services')}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-accent)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
-                      >
-                        View All Services
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                  {item.active && (
+                    <LiquidGlassBubble
+                      variant="active"
+                      layoutId="nav-active-bubble"
+                      reduced={reduced}
+                    />
+                  )}
+                  {isHovered && (
+                    <>
+                      <LiquidGlassBubble
+                        variant="hover"
+                        layoutId="nav-hover-bubble"
+                        reduced={reduced}
+                      />
+                      {showParticles && <NavBubbleParticles reduced={reduced} />}
+                    </>
+                  )}
+                  <motion.span
+                    animate={
+                      reduced
+                        ? undefined
+                        : { scale: isHovered ? 1.06 : 1, y: isHovered ? -0.5 : 0 }
+                    }
+                    transition={BUBBLE_SPRING}
+                    className="relative z-10 inline-block"
+                  >
+                    {item.label}
+                  </motion.span>
+                </a>
+              );
+            })}
 
-          {navItems.slice(2).map((item) => (
-            <a
-              key={item.path}
-              href={item.path}
-              onClick={(e) => {
-                e.preventDefault();
-                handleLink(item.path);
+            <div
+              ref={dropdownRef}
+              className="relative"
+              onMouseEnter={() => {
+                setHoveredKey('services');
+                if (!servicesOpen) {
+                  openedByHoverAtRef.current = Date.now();
+                  setServicesOpen(true);
+                }
               }}
-              className={`group relative py-1 whitespace-nowrap shrink-0 transition-colors ${
-                item.active ? 'text-[var(--text-primary)] font-medium' : 'hover:text-[var(--text-primary)]'
-              }`}
+              onMouseLeave={() => {
+                setServicesOpen(false);
+                setHoveredServiceSlug(null);
+              }}
             >
-              {item.label}
-              <span
-                className={`absolute left-0 -bottom-0.5 h-[1.5px] bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] transition-all duration-200 ${
-                  item.active ? 'w-full' : 'w-0 group-hover:w-full'
+              <button
+                type="button"
+                aria-expanded={servicesOpen}
+                aria-haspopup="menu"
+                onFocus={() => setHoveredKey('services')}
+                onBlur={() => setHoveredKey((prev) => (prev === 'services' ? null : prev))}
+                onClick={() => {
+                  if (servicesOpen && Date.now() - openedByHoverAtRef.current < 450) {
+                    return;
+                  }
+                  setServicesOpen((prev) => !prev);
+                }}
+                className={`group relative isolate inline-flex items-center gap-1 py-1 whitespace-nowrap shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A855F7] transition-colors duration-200 ${
+                  isServicesActive
+                    ? 'text-[var(--text-primary)] font-medium'
+                    : hoveredKey === 'services' || servicesOpen
+                      ? 'text-[var(--text-primary)]'
+                      : 'hover:text-[var(--text-primary)]'
                 }`}
-              />
-            </a>
-          ))}
-        </nav>
+              >
+                {isServicesActive && (
+                  <LiquidGlassBubble
+                    variant="active"
+                    layoutId="nav-active-bubble"
+                    reduced={reduced}
+                  />
+                )}
+                {(hoveredKey === 'services' || servicesOpen) && (
+                  <>
+                    <LiquidGlassBubble
+                      variant="hover"
+                      layoutId="nav-hover-bubble"
+                      reduced={reduced}
+                    />
+                    {showParticles && <NavBubbleParticles reduced={reduced} />}
+                  </>
+                )}
+                <motion.span
+                  animate={
+                    reduced
+                      ? undefined
+                      : {
+                          scale: hoveredKey === 'services' || servicesOpen ? 1.06 : 1,
+                          y: hoveredKey === 'services' || servicesOpen ? -0.5 : 0,
+                        }
+                  }
+                  transition={BUBBLE_SPRING}
+                  className="relative z-10 inline-flex items-center gap-1"
+                >
+                  Services
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      servicesOpen ? 'rotate-180 text-[#7C3AED] dark:text-[#A855F7]' : ''
+                    }`}
+                  />
+                </motion.span>
+              </button>
+
+              <AnimatePresence>
+                {servicesOpen && (
+                  <motion.div
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.94 }}
+                    animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.95 }}
+                    transition={reduced ? { duration: 0.12 } : BUBBLE_SPRING}
+                    role="menu"
+                    style={{ transformOrigin: 'top center' }}
+                    className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[540px]"
+                  >
+                    <div className="relative overflow-hidden rounded-3xl border border-[#7C3AED]/28 dark:border-[#A855F7]/32 bg-[var(--bg-panel)]/95 dark:bg-[#09090B]/92 backdrop-blur-2xl p-4 shadow-[0_24px_60px_rgba(124,58,237,0.22),inset_0_1px_0_rgba(255,255,255,0.35)] dark:shadow-[0_28px_70px_rgba(0,0,0,0.72),0_0_40px_rgba(124,58,237,0.22),inset_0_1px_0_rgba(255,255,255,0.18)]">
+                      {/* Ambient liquid-glass aura inside dropdown */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 h-32 w-72 rounded-full bg-gradient-to-r from-[#7C3AED]/22 via-[#A855F7]/24 to-[#7C3AED]/18 blur-2xl"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#A855F7]/65 to-transparent"
+                      />
+
+                      <div
+                        className="relative grid grid-cols-2 gap-1.5"
+                        onMouseLeave={() => setHoveredServiceSlug(null)}
+                      >
+                        {SERVICES.map((service) => {
+                          const svcHovered = hoveredServiceSlug === service.slug;
+                          return (
+                            <a
+                              key={service.slug}
+                              href={`/services/${service.slug}`}
+                              role="menuitem"
+                              onMouseEnter={() => setHoveredServiceSlug(service.slug)}
+                              onFocus={() => setHoveredServiceSlug(service.slug)}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleLink(`/services/${service.slug}`);
+                              }}
+                              className="group/svc relative isolate flex items-start gap-3 rounded-2xl p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#A855F7]"
+                            >
+                              {svcHovered && (
+                                <motion.span
+                                  layoutId="services-dropdown-bubble"
+                                  aria-hidden="true"
+                                  transition={reduced ? { duration: 0.1 } : BUBBLE_SPRING}
+                                  className="pointer-events-none absolute inset-0 z-0 rounded-2xl border border-[#A855F7]/32 bg-gradient-to-br from-[#7C3AED]/16 via-[#A855F7]/12 to-transparent shadow-[0_0_20px_rgba(124,58,237,0.22),inset_0_1px_0_rgba(255,255,255,0.28)] dark:border-[#A855F7]/38 dark:from-[#7C3AED]/26 dark:via-[#A855F7]/18 dark:to-[#09090B]/10"
+                                />
+                              )}
+                              <span
+                                className={`relative z-10 mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#7C3AED]/22 bg-[#7C3AED]/12 text-[var(--text-accent)] transition-all duration-200 ${
+                                  svcHovered
+                                    ? 'scale-105 border-[#A855F7]/50 bg-[#7C3AED]/22 shadow-[0_0_14px_rgba(124,58,237,0.35)]'
+                                    : ''
+                                }`}
+                              >
+                                <ServiceIcon name={service.iconName} className="h-4 w-4" />
+                              </span>
+                              <span className="relative z-10 min-w-0">
+                                <span className="block text-sm font-medium text-[var(--text-primary)]">
+                                  {service.title}
+                                </span>
+                                <span className="block text-xs text-[var(--text-muted)] line-clamp-1 mt-0.5">
+                                  {service.subServices[0]}
+                                </span>
+                              </span>
+                            </a>
+                          );
+                        })}
+                      </div>
+
+                      <div className="relative mt-3 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between px-1">
+                        <span className="text-xs text-[var(--text-muted)]">
+                          Full-spectrum digital capabilities
+                        </span>
+                        <a
+                          href="/services"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleLink('/services');
+                          }}
+                          className="group/all inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-[var(--text-accent)] border border-transparent hover:border-[#A855F7]/35 hover:bg-[#7C3AED]/12 hover:text-[var(--text-primary)] hover:shadow-[0_0_16px_rgba(124,58,237,0.28)] transition-all duration-200 whitespace-nowrap"
+                        >
+                          View All Services
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5" />
+                        </a>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {navItems.slice(2).map((item) => {
+              const isHovered = hoveredKey === item.path;
+              return (
+                <a
+                  key={item.path}
+                  href={item.path}
+                  onMouseEnter={() => setHoveredKey(item.path)}
+                  onFocus={() => setHoveredKey(item.path)}
+                  onBlur={() => setHoveredKey((prev) => (prev === item.path ? null : prev))}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink(item.path);
+                  }}
+                  className={`group relative isolate py-1 whitespace-nowrap shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A855F7] transition-colors duration-200 ${
+                    item.active
+                      ? 'text-[var(--text-primary)] font-medium'
+                      : isHovered
+                        ? 'text-[var(--text-primary)]'
+                        : 'hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {item.active && (
+                    <LiquidGlassBubble
+                      variant="active"
+                      layoutId="nav-active-bubble"
+                      reduced={reduced}
+                    />
+                  )}
+                  {isHovered && (
+                    <>
+                      <LiquidGlassBubble
+                        variant="hover"
+                        layoutId="nav-hover-bubble"
+                        reduced={reduced}
+                      />
+                      {showParticles && <NavBubbleParticles reduced={reduced} />}
+                    </>
+                  )}
+                  <motion.span
+                    animate={
+                      reduced
+                        ? undefined
+                        : { scale: isHovered ? 1.06 : 1, y: isHovered ? -0.5 : 0 }
+                    }
+                    transition={BUBBLE_SPRING}
+                    className="relative z-10 inline-block"
+                  >
+                    {item.label}
+                  </motion.span>
+                </a>
+              );
+            })}
+          </nav>
+        </LayoutGroup>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ThemeToggle />
@@ -277,94 +523,150 @@ export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden border-t border-[var(--border-default)] bg-[var(--bg-mobile-nav)] backdrop-blur-xl shadow-[0_20px_40px_rgba(15,23,42,0.12)] dark:shadow-none"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.98 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
+            transition={reduced ? { duration: 0.14 } : BUBBLE_SPRING}
+            className="lg:hidden border-t border-[#7C3AED]/25 dark:border-[#A855F7]/25 bg-[var(--bg-mobile-nav)] backdrop-blur-2xl shadow-[0_20px_48px_rgba(124,58,237,0.18)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
           >
-            <nav
-              aria-label="Mobile navigation"
-              className="mx-auto max-w-[1280px] px-5 py-5 flex flex-col gap-1 max-h-[82vh] overflow-y-auto"
-            >
-              {navItems.slice(0, 2).map((item) => (
-                <button
-                  key={item.path}
-                  type="button"
-                  onClick={() => handleLink(item.path)}
-                  className={`rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
-                    item.active
-                      ? 'bg-[#7C3AED]/12 text-[var(--text-primary)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#7C3AED]/6'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-
-              <button
-                type="button"
-                aria-expanded={mobileServicesOpen}
-                onClick={() => setMobileServicesOpen((prev) => !prev)}
-                className={`flex items-center justify-between rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
-                  isServicesActive
-                    ? 'bg-[#7C3AED]/12 text-[var(--text-primary)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#7C3AED]/6'
-                }`}
+            <LayoutGroup id="travix-mobile-nav-bubbles">
+              <nav
+                aria-label="Mobile navigation"
+                className="mx-auto max-w-[1280px] px-5 py-5 flex flex-col gap-1 max-h-[82vh] overflow-y-auto"
               >
-                <span>Services</span>
-                <ChevronDown
-                  className={`h-4 w-4 transition-transform ${mobileServicesOpen ? 'rotate-180 text-[var(--text-accent)]' : ''}`}
-                />
-              </button>
-
-              {mobileServicesOpen && (
-                <div className="ml-3 mb-2 flex flex-col gap-1 border-l border-[var(--border-default)] pl-3">
-                  <button
-                    type="button"
-                    onClick={() => handleLink('/services')}
-                    className="rounded-lg px-2.5 py-2 text-left text-sm font-medium text-[var(--text-accent)] hover:bg-[#7C3AED]/10"
+                {navItems.slice(0, 2).map((item) => (
+                  <motion.a
+                    key={item.path}
+                    href={item.path}
+                    whileTap={reduced ? undefined : { scale: 0.97 }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleLink(item.path);
+                    }}
+                    className={`relative isolate rounded-2xl px-3.5 py-3 text-left text-base font-medium transition-colors ${
+                      item.active
+                        ? 'text-[var(--text-primary)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#7C3AED]/10 hover:shadow-[0_0_16px_rgba(124,58,237,0.18)]'
+                    }`}
                   >
-                    All Services Overview
-                  </button>
-                  {SERVICES.map((service) => (
-                    <button
-                      key={service.slug}
-                      type="button"
-                      onClick={() => handleLink(`/services/${service.slug}`)}
-                      className="rounded-lg px-2.5 py-2 text-left text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#7C3AED]/6"
-                    >
-                      {service.title}
-                    </button>
-                  ))}
-                </div>
-              )}
+                    {item.active && (
+                      <motion.span
+                        layoutId="mobile-nav-active-bubble"
+                        aria-hidden="true"
+                        transition={reduced ? { duration: 0.1 } : ACTIVE_BUBBLE_SPRING}
+                        className="pointer-events-none absolute inset-0 z-0 rounded-2xl border border-[#A855F7]/38 bg-gradient-to-r from-[#7C3AED]/18 via-[#A855F7]/14 to-[#7C3AED]/10 shadow-[0_0_20px_rgba(124,58,237,0.28),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </motion.a>
+                ))}
 
-              {navItems.slice(2).map((item) => (
-                <button
-                  key={item.path}
+                <motion.button
                   type="button"
-                  onClick={() => handleLink(item.path)}
-                  className={`rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
-                    item.active
-                      ? 'bg-[#7C3AED]/12 text-[var(--text-primary)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#7C3AED]/6'
+                  whileTap={reduced ? undefined : { scale: 0.97 }}
+                  aria-expanded={mobileServicesOpen}
+                  onClick={() => setMobileServicesOpen((prev) => !prev)}
+                  className={`relative isolate flex items-center justify-between rounded-2xl px-3.5 py-3 text-left text-base font-medium transition-colors ${
+                    isServicesActive
+                      ? 'text-[var(--text-primary)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#7C3AED]/10'
                   }`}
                 >
-                  {item.label}
-                </button>
-              ))}
+                  {isServicesActive && (
+                    <motion.span
+                      layoutId="mobile-nav-active-bubble"
+                      aria-hidden="true"
+                      transition={reduced ? { duration: 0.1 } : ACTIVE_BUBBLE_SPRING}
+                      className="pointer-events-none absolute inset-0 z-0 rounded-2xl border border-[#A855F7]/38 bg-gradient-to-r from-[#7C3AED]/18 via-[#A855F7]/14 to-[#7C3AED]/10 shadow-[0_0_20px_rgba(124,58,237,0.28),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                    />
+                  )}
+                  <span className="relative z-10">Services</span>
+                  <ChevronDown
+                    className={`relative z-10 h-4 w-4 transition-transform duration-200 ${
+                      mobileServicesOpen ? 'rotate-180 text-[#7C3AED] dark:text-[#A855F7]' : ''
+                    }`}
+                  />
+                </motion.button>
 
-              <div className="pt-3 mt-2 border-t border-[var(--border-default)]">
-                <button
-                  type="button"
-                  onClick={() => handleLink('/quote')}
-                  className="w-full rounded-xl bg-[#7C3AED] px-4 py-3 text-center text-sm font-medium text-[#FAFAFA] hover:bg-[#6D28D9] transition-colors"
-                >
-                  Get a Free Quote
-                </button>
-              </div>
-            </nav>
+                <AnimatePresence initial={false}>
+                  {mobileServicesOpen && (
+                    <motion.div
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      animate={reduced ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+                      exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={reduced ? { duration: 0.12 } : { duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="ml-3 mb-2 flex flex-col gap-1 border-l border-[#7C3AED]/30 pl-3">
+                        <a
+                          href="/services"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleLink('/services');
+                          }}
+                          className="rounded-xl px-2.5 py-2 text-left text-sm font-medium text-[var(--text-accent)] hover:bg-[#7C3AED]/12 hover:shadow-[0_0_12px_rgba(124,58,237,0.2)] transition-all"
+                        >
+                          All Services Overview
+                        </a>
+                        {SERVICES.map((service) => (
+                          <a
+                            key={service.slug}
+                            href={`/services/${service.slug}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleLink(`/services/${service.slug}`);
+                            }}
+                            className="rounded-xl px-2.5 py-2 text-left text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#7C3AED]/10 hover:shadow-[0_0_12px_rgba(124,58,237,0.16)] transition-all"
+                          >
+                            {service.title}
+                          </a>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {navItems.slice(2).map((item) => (
+                  <motion.a
+                    key={item.path}
+                    href={item.path}
+                    whileTap={reduced ? undefined : { scale: 0.97 }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleLink(item.path);
+                    }}
+                    className={`relative isolate rounded-2xl px-3.5 py-3 text-left text-base font-medium transition-colors ${
+                      item.active
+                        ? 'text-[var(--text-primary)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#7C3AED]/10 hover:shadow-[0_0_16px_rgba(124,58,237,0.18)]'
+                    }`}
+                  >
+                    {item.active && (
+                      <motion.span
+                        layoutId="mobile-nav-active-bubble"
+                        aria-hidden="true"
+                        transition={reduced ? { duration: 0.1 } : ACTIVE_BUBBLE_SPRING}
+                        className="pointer-events-none absolute inset-0 z-0 rounded-2xl border border-[#A855F7]/38 bg-gradient-to-r from-[#7C3AED]/18 via-[#A855F7]/14 to-[#7C3AED]/10 shadow-[0_0_20px_rgba(124,58,237,0.28),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </motion.a>
+                ))}
+
+                <div className="pt-3 mt-2 border-t border-[var(--border-default)]">
+                  <a
+                    href="/quote"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleLink('/quote');
+                    }}
+                    className="block w-full rounded-xl bg-[#7C3AED] px-4 py-3 text-center text-sm font-medium text-[#FAFAFA] hover:bg-[#6D28D9] shadow-[0_8px_24px_rgba(124,58,237,0.35)] transition-colors"
+                  >
+                    Get a Free Quote
+                  </a>
+                </div>
+              </nav>
+            </LayoutGroup>
           </motion.div>
         )}
       </AnimatePresence>

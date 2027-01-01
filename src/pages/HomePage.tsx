@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Mail, MapPin, MessageCircle, Star } from 'lucide-react';
 import {
@@ -11,8 +11,11 @@ import {
 } from '../data/siteContent';
 import type { PortfolioCategory, ProjectRecord, ProjectStatus, SiteConfig } from '../types/site';
 import { filterAndSortProjects } from '../utils/projectValidation';
-import { CrystalCore3D } from '../components/CrystalCore3D';
 import { InquiryForm } from '../components/InquiryForm';
+
+const CrystalCore3D = lazy(() =>
+  import('../components/CrystalCore3D').then((m) => ({ default: m.CrystalCore3D })),
+);
 import {
   MagneticButton,
   ParticleField,
@@ -40,7 +43,9 @@ const HOME_STATUS_BADGE: Record<ProjectStatus, string> = {
 };
 
 export function HomePage({ config, projects, onNavigate }: HomePageProps) {
-  const { reduced } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
+  const useLightHero = isMobile || touch;
+  const disableHeroParallax = reduced || isMobile || touch;
   const [selectedCategory, setSelectedCategory] = useState<PortfolioCategory>('All');
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -76,17 +81,21 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
         <ParticleField />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-[-8%] h-[560px] w-[560px] rounded-full bg-[#7C3AED]/12 dark:bg-[#7C3AED]/18 blur-[120px]"
+          className="pointer-events-none hidden md:block absolute -top-24 right-[-8%] h-[560px] w-[560px] rounded-full bg-[#7C3AED]/12 dark:bg-[#7C3AED]/18 blur-[120px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-[-10%] h-[420px] w-[420px] rounded-full bg-[#3B82F6]/10 dark:bg-[#3B82F6]/10 blur-[110px]"
+          className="pointer-events-none hidden md:block absolute bottom-0 left-[-10%] h-[420px] w-[420px] rounded-full bg-[#3B82F6]/10 dark:bg-[#3B82F6]/10 blur-[110px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none md:hidden absolute -top-24 right-[-20%] h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.18)_0%,rgba(124,58,237,0)_70%)]"
         />
 
         <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             <motion.div
-              style={reduced ? undefined : { opacity: heroOpacity }}
+              style={disableHeroParallax ? undefined : { opacity: heroOpacity }}
               className="lg:col-span-7 space-y-7"
             >
               <motion.p
@@ -167,17 +176,41 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
 
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
               <motion.div
-                style={reduced ? undefined : { y: heroImageY }}
-                initial={reduced ? false : { opacity: 0, scale: 0.92 }}
+                style={disableHeroParallax ? undefined : { y: heroImageY }}
+                initial={reduced || useLightHero ? false : { opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.85, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-                className="relative w-full max-w-[480px] aspect-square"
+                className="relative w-full max-w-[480px] aspect-square flex items-center justify-center"
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-[#7C3AED]/16 via-[#3B82F6]/12 to-[#A78BFA]/16 dark:from-[#7C3AED]/24 dark:via-[#7C3AED]/18 dark:to-[#3B82F6]/14 blur-[75px]"
+                  className="pointer-events-none hidden md:block absolute inset-8 rounded-full bg-gradient-to-tr from-[#7C3AED]/16 via-[#3B82F6]/12 to-[#A78BFA]/16 dark:from-[#7C3AED]/24 dark:via-[#7C3AED]/18 dark:to-[#3B82F6]/14 blur-[75px]"
                 />
-                <CrystalCore3D className="z-10 drop-shadow-[0_24px_48px_rgba(109,40,217,0.22)] dark:drop-shadow-[0_0_52px_rgba(124,58,237,0.34)]" />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none md:hidden absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.22)_0%,rgba(59,130,246,0.08)_45%,transparent_72%)]"
+                />
+                {useLightHero ? (
+                  <div
+                    className={`relative z-10 w-[86%] max-w-[360px] aspect-square overflow-hidden rounded-[28px] bg-[#09090B] ring-1 ring-[#7C3AED]/25 shadow-[0_18px_40px_rgba(109,40,217,0.2)] dark:bg-transparent dark:ring-0 dark:shadow-none dark:rounded-none dark:mix-blend-lighten ${
+                      reduced ? '' : 'animate-gentle-float'
+                    }`}
+                  >
+                    <img
+                      src="/brand/hero-crystal-mobile.webp"
+                      alt="TRAVIX SOLUTIONS translucent Royal Purple digital crystal emblem"
+                      width={480}
+                      height={480}
+                      decoding="async"
+                      fetchPriority="high"
+                      className="h-full w-full object-contain dark:[mask-image:radial-gradient(circle_at_center,black_54%,transparent_96%)] dark:[-webkit-mask-image:radial-gradient(circle_at_center,black_54%,transparent_96%)]"
+                    />
+                  </div>
+                ) : (
+                  <Suspense fallback={null}>
+                    <CrystalCore3D className="z-10 md:drop-shadow-[0_24px_48px_rgba(109,40,217,0.22)] md:dark:drop-shadow-[0_0_52px_rgba(124,58,237,0.34)]" />
+                  </Suspense>
+                )}
               </motion.div>
             </div>
           </div>
@@ -449,7 +482,7 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
                         </span>
                       )}
                       {project.isSample && (
-                        <span className="rounded-md bg-[#09090B]/70 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                        <span className="rounded-md bg-[#09090B]/85 md:bg-[#09090B]/70 px-2 py-0.5 text-[11px] font-medium text-white md:backdrop-blur-sm">
                           Sample
                         </span>
                       )}
@@ -550,7 +583,11 @@ export function HomePage({ config, projects, onNavigate }: HomePageProps) {
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[320px] w-[520px] rounded-full bg-gradient-to-r from-[#7C3AED]/18 to-[#3B82F6]/16 dark:from-[#7C3AED]/25 dark:to-[#3B82F6]/15 blur-[95px]"
+                className="pointer-events-none hidden md:block absolute -top-24 left-1/2 -translate-x-1/2 h-[320px] w-[520px] rounded-full bg-gradient-to-r from-[#7C3AED]/18 to-[#3B82F6]/16 dark:from-[#7C3AED]/25 dark:to-[#3B82F6]/15 blur-[95px]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none md:hidden absolute -top-20 left-1/2 -translate-x-1/2 h-[260px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.22)_0%,transparent_72%)]"
               />
               <div className="relative z-10 max-w-2xl mx-auto">
                 <h2 className="text-[clamp(1.9rem,3.6vw,3rem)] font-semibold tracking-tight text-[var(--text-primary)] leading-tight mb-4">

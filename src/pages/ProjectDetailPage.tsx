@@ -245,7 +245,7 @@ export function ProjectDetailPage({
                       type="button"
                       aria-label="Previous screenshot"
                       onClick={() => setActiveIdx((i) => (i - 1 + gallery.length) % gallery.length)}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#09090B]/65 text-white border border-white/15 backdrop-blur-md hover:bg-[#09090B]/85 transition-colors"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#09090B]/75 md:bg-[#09090B]/65 text-white border border-white/15 md:backdrop-blur-md hover:bg-[#09090B]/85 transition-colors"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
@@ -253,7 +253,7 @@ export function ProjectDetailPage({
                       type="button"
                       aria-label="Next screenshot"
                       onClick={() => setActiveIdx((i) => (i + 1) % gallery.length)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#09090B]/65 text-white border border-white/15 backdrop-blur-md hover:bg-[#09090B]/85 transition-colors"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#09090B]/75 md:bg-[#09090B]/65 text-white border border-white/15 md:backdrop-blur-md hover:bg-[#09090B]/85 transition-colors"
                     >
                       <ChevronRight className="h-5 w-5" />
                     </button>
@@ -438,7 +438,7 @@ export function ProjectDetailPage({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxOpen(false)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4 backdrop-blur-sm md:backdrop-blur-md"
           >
             <button
               type="button"

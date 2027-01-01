@@ -7,13 +7,15 @@ import { useMotionPreferences } from './InteractiveMotion';
 gsap.registerPlugin(ScrollTrigger);
 
 export function ProcessTimeline() {
-  const { reduced } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
+  const lightweightMode = reduced || touch || isMobile;
 
   useEffect(() => {
-    if (reduced || !containerRef.current || !lineRef.current) return;
+    if (lightweightMode || !containerRef.current || !lineRef.current) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -32,7 +34,10 @@ export function ProcessTimeline() {
                 PROCESS_STEPS.length - 1,
                 Math.max(0, Math.floor(self.progress * PROCESS_STEPS.length)),
               );
-              setActiveIndex(idx);
+              if (idx !== activeIndexRef.current) {
+                activeIndexRef.current = idx;
+                setActiveIndex(idx);
+              }
             },
           },
         },
@@ -57,7 +62,7 @@ export function ProcessTimeline() {
     }, containerRef);
 
     return () => ctx.revert();
-  }, [reduced]);
+  }, [lightweightMode]);
 
   return (
     <div ref={containerRef} className="relative">

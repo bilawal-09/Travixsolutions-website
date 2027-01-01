@@ -315,6 +315,29 @@ html.ink-transition-active[data-ink-direction='to-light']::view-transition-old(r
   -webkit-text-stroke: 1px rgba(168, 85, 247, 0.92);
 }
 
+@media (max-width: 767px), (pointer: coarse) {
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  .glass-nav {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background: var(--bg-mobile-nav);
+  }
+  .glass-panel {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .ambient-dash-flow,
+  .ambient-dash-flow-slow,
+  .ambient-slow-spin,
+  .ambient-aura-pulse {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-gentle-float,
   .ambient-dash-flow,

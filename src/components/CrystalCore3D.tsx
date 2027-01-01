@@ -278,8 +278,10 @@ export function CrystalCore3D({ className = '' }: CrystalCore3DProps) {
       pointerTarget.y = 0;
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    document.addEventListener('mouseleave', handleMouseLeave);
+    if (!motionRef.current.touch) {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
+      document.addEventListener('mouseleave', handleMouseLeave);
+    }
 
     const handleResize = () => {
       if (!container) return;
@@ -296,10 +298,33 @@ export function CrystalCore3D({ className = '' }: CrystalCore3DProps) {
     // Expose live animation angles for automated verification without visual UI clutter
     const canvasEl = renderer.domElement;
     let disposed = false;
+    let inView = true;
+    let paused = document.hidden;
     let rafId = 0;
     let timerId = 0;
     let lastTime = performance.now();
     let elapsed = 0;
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry?.isIntersecting ?? true;
+        if (inView && !paused && !disposed && rafId === 0) {
+          lastTime = performance.now();
+          rafId = window.requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.01 },
+    );
+    visibilityObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      paused = document.hidden;
+      if (!paused && inView && !disposed && rafId === 0) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     function afterDraw(cb: () => void) {
       if (disposed) return;
@@ -427,7 +452,8 @@ export function CrystalCore3D({ className = '' }: CrystalCore3DProps) {
     }
 
     function tick(now: number) {
-      if (disposed) return;
+      rafId = 0;
+      if (disposed || paused || !inView) return;
       const dt = Math.max(0, Math.min((now - lastTime) * 0.001, 0.25));
       lastTime = now;
 
@@ -440,7 +466,7 @@ export function CrystalCore3D({ className = '' }: CrystalCore3DProps) {
 
       if (isSoftwareGl) {
         afterDraw(() => {
-          if (!disposed) {
+          if (!disposed && !paused && inView && rafId === 0) {
             rafId = window.requestAnimationFrame(tick);
           }
         });
@@ -460,6 +486,8 @@ export function CrystalCore3D({ className = '' }: CrystalCore3DProps) {
       window.clearTimeout(timerId);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      visibilityObserver.disconnect();
       resizeObserver.disconnect();
       for (const geo of geometries) geo.dispose();
       for (const mat of materials) mat.dispose();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { SERVICES } from '../data/siteContent';
@@ -118,7 +118,7 @@ export function BrandMark({
   return <BrandLogo name={name} size={size} />;
 }
 
-export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
+export const Navbar = memo(function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
   const { reduced, touch } = useMotionPreferences();
   const [scrolled, setScrolled] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -497,7 +497,7 @@ export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
             animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
             transition={reduced ? { duration: 0.14 } : BUBBLE_SPRING}
-            className="lg:hidden border-t border-[#7C3AED]/25 dark:border-[#A855F7]/25 bg-[var(--bg-mobile-nav)] backdrop-blur-2xl shadow-[0_20px_48px_rgba(124,58,237,0.18)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
+            className="lg:hidden border-t border-[#7C3AED]/25 dark:border-[#A855F7]/25 bg-[var(--bg-mobile-nav)] backdrop-blur-md shadow-[0_20px_48px_rgba(124,58,237,0.18)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
           >
             <LayoutGroup id="travix-mobile-nav-bubbles">
               <nav
@@ -642,4 +642,4 @@ export function Navbar({ currentRoute, companyName, onNavigate }: NavbarProps) {
       </AnimatePresence>
     </header>
   );
-}
+});

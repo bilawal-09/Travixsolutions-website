@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { PageRoute } from '../types/site';
 import {
@@ -182,10 +182,13 @@ function createParticles(width: number, height: number, count: number): Particle
   });
 }
 
-export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
+export const AmbientTechBackground = memo(function AmbientTechBackground({
+  page,
+}: AmbientTechBackgroundProps) {
   const presetId = resolveBackgroundPreset(page);
   const { isDark } = useTheme();
-  const { reduced, touch } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
+  const lightweightMode = reduced || touch || isMobile;
 
   const preset: BackgroundPresetConfig | null = presetId ? BACKGROUND_PRESETS[presetId] : null;
   const presetRef = useRef<BackgroundPresetConfig | null>(preset);
@@ -204,7 +207,7 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
   const visibleTokens = useMemo(() => preset?.tokens ?? [], [preset]);
 
   useEffect(() => {
-    if (!presetId || reduced) return;
+    if (!presetId || lightweightMode) return;
 
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d') ?? null;
@@ -508,7 +511,7 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [presetId, reduced, touch]);
+  }, [presetId, lightweightMode, touch]);
 
   if (!preset) return null;
 
@@ -519,11 +522,11 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
-      {/* Layer 1: Atmospheric Royal Purple gradient orbs */}
+      {/* Layer 1: Atmospheric Royal Purple gradient orbs (no expensive blur filter on mobile) */}
       <div
         ref={glowARef}
-        className={`absolute h-[54vw] w-[54vw] max-h-[680px] max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[95px] will-change-transform ${
-          reduced ? '' : 'ambient-aura-pulse'
+        className={`absolute h-[54vw] w-[54vw] max-h-[680px] max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full md:blur-[95px] md:will-change-transform ${
+          lightweightMode ? '' : 'ambient-aura-pulse'
         }`}
         style={{
           left: `${preset.glowPositionA.xPct}%`,
@@ -535,8 +538,8 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
       />
       <div
         ref={glowBRef}
-        className={`absolute h-[48vw] w-[48vw] max-h-[620px] max-w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[100px] will-change-transform ${
-          reduced ? '' : 'ambient-aura-pulse'
+        className={`absolute h-[48vw] w-[48vw] max-h-[620px] max-w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full md:blur-[100px] md:will-change-transform ${
+          lightweightMode ? '' : 'ambient-aura-pulse'
         }`}
         style={{
           left: `${preset.glowPositionB.xPct}%`,
@@ -555,10 +558,10 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduced ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-0 will-change-transform"
+          transition={{ duration: lightweightMode ? 0.25 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 md:will-change-transform"
         >
-          <AmbientSvgPattern gridStyle={preset.gridStyle} reduced={reduced} />
+          <AmbientSvgPattern gridStyle={preset.gridStyle} reduced={lightweightMode} />
         </motion.div>
       </AnimatePresence>
 
@@ -588,7 +591,7 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
                   wordRefs.current[word.id] = node;
                 }}
                 data-ambient-word={word.id}
-                className={`absolute whitespace-nowrap will-change-transform ${
+                className={`absolute whitespace-nowrap md:will-change-transform ${
                   word.desktopOnly ? 'hidden md:block' : 'block'
                 }`}
                 style={{
@@ -612,9 +615,9 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
                 tokenRefs.current[token.id] = node;
               }}
               data-ambient-token={token.id}
-              className={`absolute font-mono font-semibold tracking-[0.14em] will-change-transform ${
+              className={`absolute font-mono font-semibold tracking-[0.14em] md:will-change-transform ${
                 token.desktopOnly ? 'hidden md:flex' : 'flex'
-              } items-center justify-center rounded-lg border border-[#7C3AED]/20 bg-[#7C3AED]/[0.05] text-[#6D28D9] backdrop-blur-[2px] dark:border-[#A855F7]/22 dark:bg-[#7C3AED]/[0.08] dark:text-[#C4B5FD] ${
+              } items-center justify-center rounded-lg border border-[#7C3AED]/20 bg-[#7C3AED]/[0.05] text-[#6D28D9] md:backdrop-blur-[2px] dark:border-[#A855F7]/22 dark:bg-[#7C3AED]/[0.08] dark:text-[#C4B5FD] ${
                 token.size === 'md' ? 'px-2.5 py-1 text-[11px]' : 'px-2 py-0.5 text-[10px]'
               }`}
               style={{
@@ -629,8 +632,8 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
         </motion.div>
       </AnimatePresence>
 
-      {/* Layer 4: Interactive particle network + magnetic attraction + soft purple pointer trail */}
-      {!reduced && (
+      {/* Layer 4: Interactive particle network + magnetic attraction + soft purple pointer trail (desktop) */}
+      {!lightweightMode && (
         <canvas
           ref={canvasRef}
           data-testid="ambient-tech-canvas"
@@ -639,4 +642,4 @@ export function AmbientTechBackground({ page }: AmbientTechBackgroundProps) {
       )}
     </div>
   );
-}
+});

@@ -16,7 +16,6 @@ import {
   initGoogleAnalytics,
   trackPageView,
 } from './utils/analytics';
-import { AiChatbotWidget } from './components/AiChatbotWidget';
 import { AmbientTechBackground } from './components/AmbientTechBackground';
 import { ForwardTSymbol } from './components/BrandLogo';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -31,24 +30,53 @@ import {
 } from './components/InteractiveMotion';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
-import { ProjectDetailPage } from './pages/ProjectDetailPage';
-import {
-  AboutPage,
-  BlogPage,
-  ContactPage,
-  PortfolioPage,
-  ProcessPage,
-  QuotePage,
-  ServiceDetailPage,
-  ServicesPage,
-} from './pages/SubPages';
 
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then((mod) => ({ default: mod.AdminPage })),
 );
+const ProjectDetailPage = lazy(() =>
+  import('./pages/ProjectDetailPage').then((mod) => ({ default: mod.ProjectDetailPage })),
+);
+const AboutPage = lazy(() =>
+  import('./pages/SubPages').then((mod) => ({ default: mod.AboutPage })),
+);
+const ServicesPage = lazy(() =>
+  import('./pages/SubPages').then((mod) => ({ default: mod.ServicesPage })),
+);
+const ServiceDetailPage = lazy(() =>
+  import('./pages/SubPages').then((mod) => ({ default: mod.ServiceDetailPage })),
+);
+const PortfolioPage = lazy(() =>
+  import('./pages/SubPages').then((mod) => ({ default: mod.PortfolioPage })),
+);
+const ProcessPage = lazy(() =>
+  import('./pages/SubPages').then((mod) => ({ default: mod.ProcessPage })),
+);
+const BlogPage = lazy(() =>
+  import('./pages/SubPages').then((mod) => ({ default: mod.BlogPage })),
+);
+const ContactPage = lazy(() =>
+  import('./pages/SubPages').then((mod) => ({ default: mod.ContactPage })),
+);
+const QuotePage = lazy(() =>
+  import('./pages/SubPages').then((mod) => ({ default: mod.QuotePage })),
+);
+const AiChatbotWidget = lazy(() =>
+  import('./components/AiChatbotWidget').then((mod) => ({ default: mod.AiChatbotWidget })),
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-sm text-[var(--text-secondary)]">
+      <ForwardTSymbol className="h-9 w-auto animate-pulse motion-reduce:animate-none" />
+      <span>Loading…</span>
+    </div>
+  );
+}
 
 export default function App() {
-  const { reduced } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
+  const isTouchOrMobile = touch || isMobile;
   const [route, setRoute] = useState<PageRoute>(() => parseAppRoute(window.location.pathname));
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
   const [liveProjects, setLiveProjects] = useState<ProjectRecord[]>([]);
@@ -102,7 +130,7 @@ export default function App() {
   }, [route, siteConfig, publicProjects]);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || isTouchOrMobile) return;
     const lenis = new Lenis({
       duration: 1.05,
       smoothWheel: true,
@@ -117,7 +145,7 @@ export default function App() {
       window.cancelAnimationFrame(rafId);
       lenis.destroy();
     };
-  }, [reduced]);
+  }, [reduced, isTouchOrMobile]);
 
   const navigate = useCallback((path: string) => {
     if (path !== window.location.pathname + window.location.search) {
@@ -156,10 +184,10 @@ export default function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={routeKey}
-              initial={reduced ? false : { opacity: 0, y: 8 }}
+              initial={reduced ? false : isTouchOrMobile ? { opacity: 0 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? undefined : { opacity: 0 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: isTouchOrMobile ? 0.14 : 0.24, ease: [0.16, 1, 0.3, 1] }}
             >
               {route.page === 'home' && (
                 <HomePage
@@ -168,48 +196,43 @@ export default function App() {
                   onNavigate={navigate}
                 />
               )}
-              {route.page === 'about' && (
-                <AboutPage config={siteConfig} onNavigate={navigate} />
-              )}
-              {route.page === 'services' && <ServicesPage onNavigate={navigate} />}
-              {route.page === 'service-detail' && (
-                <ServiceDetailPage slug={route.slug} onNavigate={navigate} />
-              )}
-              {route.page === 'portfolio' && (
-                <PortfolioPage
-                  projects={publicProjects}
-                  projectsLoaded={projectsLoaded}
-                  onNavigate={navigate}
-                />
-              )}
-              {route.page === 'project-detail' && (
-                <ProjectDetailPage
-                  projectId={route.id}
-                  projects={publicProjects}
-                  projectsLoaded={projectsLoaded}
-                  onNavigate={navigate}
-                />
-              )}
-              {route.page === 'process' && <ProcessPage onNavigate={navigate} />}
-              {route.page === 'blog' && (
-                <BlogPage initialSlug={route.slug} onNavigate={navigate} />
-              )}
-              {route.page === 'contact' && <ContactPage config={siteConfig} />}
-              {route.page === 'quote' && <QuotePage config={siteConfig} />}
-              {route.page === 'admin' && (
-                <Suspense
-                  fallback={
-                    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-sm text-[var(--text-secondary)]">
-                      <ForwardTSymbol className="h-9 w-auto animate-pulse motion-reduce:animate-none" />
-                      <span>Loading Admin Console…</span>
-                    </div>
-                  }
-                >
-                  <AdminPage
-                    config={siteConfig}
-                    onConfigUpdated={(next) => setSiteConfig(next)}
-                    onNavigate={navigate}
-                  />
+              {route.page !== 'home' && (
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  {route.page === 'about' && (
+                    <AboutPage config={siteConfig} onNavigate={navigate} />
+                  )}
+                  {route.page === 'services' && <ServicesPage onNavigate={navigate} />}
+                  {route.page === 'service-detail' && (
+                    <ServiceDetailPage slug={route.slug} onNavigate={navigate} />
+                  )}
+                  {route.page === 'portfolio' && (
+                    <PortfolioPage
+                      projects={publicProjects}
+                      projectsLoaded={projectsLoaded}
+                      onNavigate={navigate}
+                    />
+                  )}
+                  {route.page === 'project-detail' && (
+                    <ProjectDetailPage
+                      projectId={route.id}
+                      projects={publicProjects}
+                      projectsLoaded={projectsLoaded}
+                      onNavigate={navigate}
+                    />
+                  )}
+                  {route.page === 'process' && <ProcessPage onNavigate={navigate} />}
+                  {route.page === 'blog' && (
+                    <BlogPage initialSlug={route.slug} onNavigate={navigate} />
+                  )}
+                  {route.page === 'contact' && <ContactPage config={siteConfig} />}
+                  {route.page === 'quote' && <QuotePage config={siteConfig} />}
+                  {route.page === 'admin' && (
+                    <AdminPage
+                      config={siteConfig}
+                      onConfigUpdated={(next) => setSiteConfig(next)}
+                      onNavigate={navigate}
+                    />
+                  )}
                 </Suspense>
               )}
             </motion.div>
@@ -221,7 +244,9 @@ export default function App() {
         <FloatingContactButtons aboveChatWidget={route.page !== 'admin'} />
 
         {route.page !== 'admin' && (
-          <AiChatbotWidget config={siteConfig} onNavigate={navigate} />
+          <Suspense fallback={null}>
+            <AiChatbotWidget config={siteConfig} onNavigate={navigate} />
+          </Suspense>
         )}
         </div>
       </ErrorBoundary>

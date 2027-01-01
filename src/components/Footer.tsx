@@ -164,7 +164,7 @@ const SOCIAL_CARDS = [
   },
 ] as const;
 
-export function Footer({ config: _config, onNavigate }: FooterProps) {
+export const Footer = React.memo(function Footer({ config: _config, onNavigate }: FooterProps) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -194,7 +194,7 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 dark:bg-[var(--bg-primary)]/72 backdrop-blur-[2px]">
+    <footer className="relative z-10 overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/85 dark:bg-[var(--bg-primary)]/90 md:bg-[var(--bg-secondary)]/70 md:dark:bg-[var(--bg-primary)]/72 md:backdrop-blur-[2px]">
       {/* Subtle top accent hairline */}
       <div
         aria-hidden="true"
@@ -203,11 +203,11 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
       {/* Subtle ambient background glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-[#7C3AED]/[0.06] blur-3xl dark:bg-[#7C3AED]/[0.09]"
+        className="pointer-events-none hidden md:block absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-[#7C3AED]/[0.06] blur-3xl dark:bg-[#7C3AED]/[0.09]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-[#3B82F6]/[0.06] blur-3xl dark:bg-[#3B82F6]/[0.08]"
+        className="pointer-events-none hidden md:block absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-[#3B82F6]/[0.06] blur-3xl dark:bg-[#3B82F6]/[0.08]"
       />
 
       <div className="relative mx-auto max-w-[1280px] px-5 pt-16 pb-10 sm:px-8 lg:pt-20">
@@ -524,4 +524,4 @@ export function Footer({ config: _config, onNavigate }: FooterProps) {
       </div>
     </footer>
   );
-}
+});

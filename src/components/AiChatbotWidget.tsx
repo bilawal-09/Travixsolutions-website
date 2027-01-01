@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -88,7 +88,7 @@ function renderBidiSafeText(text: string) {
   );
 }
 
-export function AiChatbotWidget({ config }: AiChatbotWidgetProps) {
+export const AiChatbotWidget = memo(function AiChatbotWidget({ config }: AiChatbotWidgetProps) {
   const { reduced } = useMotionPreferences();
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<ChatbotLanguage>('en');
@@ -169,7 +169,7 @@ export function AiChatbotWidget({ config }: AiChatbotWidgetProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? undefined : { opacity: 0, y: 14, scale: 0.96 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-3 flex h-[min(590px,calc(100vh-6.75rem))] w-[calc(100vw-2rem)] sm:w-[400px] flex-col overflow-hidden rounded-2xl border border-[#7C3AED]/25 dark:border-[#A78BFA]/25 bg-[var(--bg-panel)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.78),0_0_40px_rgba(124,58,237,0.18)]"
+            className="mb-3 flex h-[min(590px,calc(100vh-6.75rem))] w-[calc(100vw-2rem)] sm:w-[400px] flex-col overflow-hidden rounded-2xl border border-[#7C3AED]/25 dark:border-[#A78BFA]/25 bg-[var(--bg-panel)] backdrop-blur-md md:backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.78),0_0_40px_rgba(124,58,237,0.18)]"
           >
             {/* Header */}
             <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-secondary)] px-4 py-3">
@@ -476,4 +476,4 @@ export function AiChatbotWidget({ config }: AiChatbotWidgetProps) {
       </motion.button>
     </div>
   );
-}
+});

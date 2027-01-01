@@ -1,56 +1,118 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 
-export function useMotionPreferences() {
-  const [prefs, setPrefs] = useState({ reduced: false, touch: false });
+export interface MotionPreferences {
+  reduced: boolean;
+  touch: boolean;
+  isMobile: boolean;
+}
 
-  useEffect(() => {
-    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const coarseQuery = window.matchMedia('(pointer: coarse)');
-    const update = () => {
-      setPrefs({
-        reduced: reducedQuery.matches,
-        touch: coarseQuery.matches || navigator.maxTouchPoints > 0,
-      });
-    };
-    update();
-    reducedQuery.addEventListener('change', update);
-    coarseQuery.addEventListener('change', update);
-    return () => {
-      reducedQuery.removeEventListener('change', update);
-      coarseQuery.removeEventListener('change', update);
-    };
-  }, []);
+const DEFAULT_PREFS: MotionPreferences = {
+  reduced: false,
+  touch: false,
+  isMobile: false,
+};
 
-  return prefs;
+let currentPrefs: MotionPreferences = DEFAULT_PREFS;
+let storeInitialized = false;
+const listeners = new Set<() => void>();
+
+function readPrefsSnapshot(): MotionPreferences {
+  if (typeof window === 'undefined' || !window.matchMedia) return DEFAULT_PREFS;
+  return {
+    reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    touch:
+      window.matchMedia('(pointer: coarse)').matches ||
+      (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0),
+    isMobile: window.matchMedia('(max-width: 767px)').matches,
+  };
+}
+
+function initPrefsStore() {
+  if (storeInitialized || typeof window === 'undefined' || !window.matchMedia) return;
+  storeInitialized = true;
+  currentPrefs = readPrefsSnapshot();
+
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const coarseQuery = window.matchMedia('(pointer: coarse)');
+  const mobileQuery = window.matchMedia('(max-width: 767px)');
+
+  const notify = () => {
+    const next = readPrefsSnapshot();
+    if (
+      next.reduced !== currentPrefs.reduced ||
+      next.touch !== currentPrefs.touch ||
+      next.isMobile !== currentPrefs.isMobile
+    ) {
+      currentPrefs = next;
+      for (const listener of listeners) {
+        listener();
+      }
+    }
+  };
+
+  reducedQuery.addEventListener('change', notify);
+  coarseQuery.addEventListener('change', notify);
+  mobileQuery.addEventListener('change', notify);
+}
+
+function subscribePrefs(listener: () => void) {
+  initPrefsStore();
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getPrefsSnapshot(): MotionPreferences {
+  initPrefsStore();
+  return currentPrefs;
+}
+
+function getServerPrefsSnapshot(): MotionPreferences {
+  return DEFAULT_PREFS;
+}
+
+/**
+ * Shared singleton motion/viewport preference hook.
+ * Reads synchronously on first client render to avoid layout shifts or
+ * wasted desktop effects flashing briefly on mobile devices.
+ */
+export function useMotionPreferences(): MotionPreferences {
+  return useSyncExternalStore(subscribePrefs, getPrefsSnapshot, getServerPrefsSnapshot);
 }
 
 export function ScrollProgressBar() {
+  const { reduced, isMobile } = useMotionPreferences();
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
+  const springScaleX = useSpring(scrollYProgress, {
     stiffness: 180,
     damping: 30,
     restDelta: 0.001,
   });
 
+  if (reduced) return null;
+
   return (
     <motion.div
       aria-hidden="true"
       className="fixed top-0 left-0 right-0 z-[70] h-[2px] origin-left bg-gradient-to-r from-[#7C3AED] via-[#3B82F6] to-[#A78BFA] pointer-events-none"
-      style={{ scaleX }}
+      style={{ scaleX: isMobile ? scrollYProgress : springScaleX }}
     />
   );
 }
 
 export function CustomCursor() {
-  const { reduced, touch } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
+  const disabled = reduced || touch || isMobile;
+
   useEffect(() => {
-    if (reduced || touch) {
+    if (disabled) {
       document.documentElement.classList.remove('custom-cursor-active');
       return;
     }
@@ -98,9 +160,9 @@ export function CustomCursor() {
       document.removeEventListener('mouseleave', handleLeave);
       window.cancelAnimationFrame(rafId);
     };
-  }, [reduced, touch]);
+  }, [disabled]);
 
-  if (reduced || touch) return null;
+  if (disabled) return null;
 
   return (
     <>
@@ -127,11 +189,13 @@ export function CustomCursor() {
 }
 
 export function MouseGlow() {
-  const { reduced, touch } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
   const glowRef = useRef<HTMLDivElement | null>(null);
 
+  const disabled = reduced || touch || isMobile;
+
   useEffect(() => {
-    if (reduced || touch) return;
+    if (disabled) return;
     let rafId = 0;
     let targetX = window.innerWidth / 2;
     let targetY = window.innerHeight / 3;
@@ -158,9 +222,9 @@ export function MouseGlow() {
       window.removeEventListener('mousemove', onMove);
       window.cancelAnimationFrame(rafId);
     };
-  }, [reduced, touch]);
+  }, [disabled]);
 
-  if (reduced || touch) return null;
+  if (disabled) return null;
 
   return (
     <div
@@ -186,12 +250,21 @@ export function MagneticButton({
   onClick,
   ...props
 }: MagneticButtonProps) {
-  const { reduced, touch } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
   const ref = useRef<HTMLButtonElement | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const staticMode = reduced || touch || isMobile;
+
+  if (staticMode) {
+    return (
+      <button onClick={onClick} className={className} {...props}>
+        {children}
+      </button>
+    );
+  }
 
   const handleMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (reduced || touch || !ref.current) return;
+    if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
@@ -229,12 +302,13 @@ export function TiltCard({
   onClick,
   maxTilt = 5,
 }: TiltCardProps) {
-  const { reduced, touch } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  const staticMode = reduced || touch || isMobile;
 
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduced || touch || !cardRef.current) return;
+    if (staticMode || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
@@ -248,27 +322,30 @@ export function TiltCard({
   };
 
   const onLeave = () => {
+    if (staticMode) return;
     setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   };
 
   return (
     <div
       ref={cardRef}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
+      onMouseMove={staticMode ? undefined : onMove}
+      onMouseLeave={staticMode ? undefined : onLeave}
       onClick={onClick}
       data-interactive={onClick ? 'true' : undefined}
-      style={{
-        transform: reduced || touch
+      style={
+        staticMode
           ? undefined
-          : `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(0)`,
-        transition: tilt.active
-          ? 'transform 90ms ease-out'
-          : 'transform 420ms cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
+          : {
+              transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(0)`,
+              transition: tilt.active
+                ? 'transform 90ms ease-out'
+                : 'transform 420ms cubic-bezier(0.16, 1, 0.3, 1)',
+            }
+      }
       className={`gradient-border-hover relative overflow-hidden ${className}`}
     >
-      {!reduced && !touch && (
+      {!staticMode && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
@@ -291,17 +368,21 @@ interface RevealProps {
 }
 
 export function Reveal({ children, className = '', delay = 0, y = 24 }: RevealProps) {
-  const { reduced } = useMotionPreferences();
+  const { reduced, isMobile } = useMotionPreferences();
   if (reduced) {
     return <div className={className}>{children}</div>;
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
+      initial={{ opacity: 0, y: isMobile ? Math.min(y, 14) : y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.65, delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{
+        duration: isMobile ? 0.38 : 0.65,
+        delay: isMobile ? Math.min(delay, 0.08) : delay,
+        ease: [0.16, 1, 0.3, 1],
+      }}
       className={className}
     >
       {children}
@@ -310,21 +391,25 @@ export function Reveal({ children, className = '', delay = 0, y = 24 }: RevealPr
 }
 
 export function ParticleField() {
-  const { reduced, touch } = useMotionPreferences();
+  const { reduced, touch, isMobile } = useMotionPreferences();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const disabled = reduced || touch || isMobile;
 
   useEffect(() => {
-    if (reduced) return;
+    if (disabled) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     let rafId = 0;
+    let inView = true;
+    let paused = document.hidden;
+    let isDark = document.documentElement.classList.contains('dark');
     let width = (canvas.width = canvas.offsetWidth);
     let height = (canvas.height = canvas.offsetHeight);
 
-    const count = touch ? 22 : 42;
+    const count = 42;
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -348,7 +433,35 @@ export function ParticleField() {
       mouseY = e.clientY - rect.top;
     };
 
+    const themeObserver = new MutationObserver(() => {
+      isDark = document.documentElement.classList.contains('dark');
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry?.isIntersecting ?? true;
+        if (inView && !paused && rafId === 0) {
+          rafId = window.requestAnimationFrame(draw);
+        }
+      },
+      { threshold: 0.01 },
+    );
+    visibilityObserver.observe(canvas);
+
+    const handleVisibilityChange = () => {
+      paused = document.hidden;
+      if (!paused && inView && rafId === 0) {
+        rafId = window.requestAnimationFrame(draw);
+      }
+    };
+
     const draw = () => {
+      rafId = 0;
+      if (paused || !inView) return;
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i++) {
@@ -359,17 +472,14 @@ export function ParticleField() {
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
 
-        if (!touch) {
-          const dx = mouseX - p.x;
-          const dy = mouseY - p.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 140 && dist > 1) {
-            p.x -= (dx / dist) * 0.2;
-            p.y -= (dy / dist) * 0.2;
-          }
+        const dx = mouseX - p.x;
+        const dy = mouseY - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 140 && dist > 1) {
+          p.x -= (dx / dist) * 0.2;
+          p.y -= (dy / dist) * 0.2;
         }
 
-        const isDark = document.documentElement.classList.contains('dark');
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = isDark
@@ -397,17 +507,21 @@ export function ParticleField() {
     };
 
     window.addEventListener('resize', handleResize);
-    if (!touch) window.addEventListener('mousemove', handleMove, { passive: true });
+    window.addEventListener('mousemove', handleMove, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     rafId = window.requestAnimationFrame(draw);
 
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMove);
-      window.cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      themeObserver.disconnect();
+      visibilityObserver.disconnect();
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
     };
-  }, [reduced, touch]);
+  }, [disabled]);
 
-  if (reduced) return null;
+  if (disabled) return null;
 
   return (
     <canvas

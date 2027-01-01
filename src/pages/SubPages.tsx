@@ -51,7 +51,11 @@ function PageHeader({
     <section className="relative pt-36 pb-16 border-b border-[var(--border-subtle)] overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/3 h-[380px] w-[520px] rounded-full bg-gradient-to-r from-[#7C3AED]/12 to-[#3B82F6]/10 dark:from-[#7C3AED]/16 dark:to-[#3B82F6]/10 blur-[120px]"
+        className="pointer-events-none hidden md:block absolute -top-24 left-1/3 h-[380px] w-[520px] rounded-full bg-gradient-to-r from-[#7C3AED]/12 to-[#3B82F6]/10 dark:from-[#7C3AED]/16 dark:to-[#3B82F6]/10 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none md:hidden absolute -top-20 left-1/4 h-[260px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.16)_0%,transparent_72%)]"
       />
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
         <p className="text-sm font-medium text-[var(--text-accent)] mb-3">{eyebrow}</p>
@@ -254,7 +258,11 @@ export function ServiceDetailPage({
       <section className="relative pt-32 pb-16 border-b border-[var(--border-subtle)] overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-1/4 h-[380px] w-[520px] rounded-full bg-gradient-to-r from-[#7C3AED]/12 to-[#3B82F6]/10 dark:from-[#7C3AED]/16 dark:to-[#3B82F6]/10 blur-[120px]"
+          className="pointer-events-none hidden md:block absolute -top-24 right-1/4 h-[380px] w-[520px] rounded-full bg-gradient-to-r from-[#7C3AED]/12 to-[#3B82F6]/10 dark:from-[#7C3AED]/16 dark:to-[#3B82F6]/10 blur-[120px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none md:hidden absolute -top-20 right-1/4 h-[260px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.16)_0%,transparent_72%)]"
         />
         <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
           <a
@@ -657,7 +665,7 @@ export function PortfolioPage({
                               </span>
                             )}
                             {project.isSample && (
-                              <span className="rounded-md bg-[#09090B]/70 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                              <span className="rounded-md bg-[#09090B]/85 md:bg-[#09090B]/70 px-2 py-0.5 text-[11px] font-medium text-white md:backdrop-blur-sm">
                                 Sample
                               </span>
                             )}
@@ -812,7 +820,7 @@ export function BlogPage({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--bg-modal-backdrop)] backdrop-blur-md p-4"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--bg-modal-backdrop)] backdrop-blur-sm md:backdrop-blur-md p-4"
             onClick={closePost}
           >
             <motion.div
